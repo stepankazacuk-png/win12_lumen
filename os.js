@@ -4932,12 +4932,13 @@ WM.register({
         '</form>' +
         '<div class="grid">' +
         '<a class="card" href="https://www.google.com/?igu=1"><span class="badge">🌐</span>Google</a>' +
-        '<a class="card" href="https://ru.wikipedia.org/"' + (!serverOk ? ' target="_blank"' : '') + '><span class="badge">📚</span>Википедия' + (!serverOk ? ' ↗' : '') + '</a>' +
+        '<a class="card" href="https://vk.com/"><span class="badge">💬</span>ВКонтакте</a>' +
         '<a class="card" href="' + (serverOk ? (SERVER_INFO.origin || '') + '/youtube.html' : 'youtube.html') + '"><span class="badge">▶️</span>YouTube</a>' +
-        '<a class="card" href="https://rutube.ru/"' + (!serverOk ? ' target="_blank"' : '') + '><span class="badge">📺</span>RuTube' + (!serverOk ? ' ↗' : '') + '</a>' +
-        '<a class="card" href="https://github.com/"' + (!serverOk ? ' target="_blank"' : '') + '><span class="badge">🐙</span>GitHub' + (!serverOk ? ' ↗' : '') + '</a>' +
-        '<a class="card" href="https://web.archive.org/"' + (!serverOk ? ' target="_blank"' : '') + '><span class="badge">🏛️</span>Архив' + (!serverOk ? ' ↗' : '') + '</a>' +
-        '<a class="card" href="https://yandex.ru/"' + (!serverOk ? ' target="_blank"' : '') + '><span class="badge">🔍</span>Яндекс' + (!serverOk ? ' ↗' : '') + '</a>' +
+        '<a class="card" href="https://yandex.ru/"><span class="badge">🔍</span>Яндекс</a>' +
+        '<a class="card" href="https://ru.wikipedia.org/"><span class="badge">📚</span>Википедия</a>' +
+        '<a class="card" href="https://rutube.ru/"><span class="badge">📺</span>RuTube</a>' +
+        '<a class="card" href="https://github.com/"><span class="badge">🐙</span>GitHub</a>' +
+        '<a class="card" href="https://web.archive.org/"><span class="badge">🏛️</span>Архив</a>' +
         '</div>' +
         '<div class="status-line"><span class="dot ' + (serverOk ? '' : 'warn') + '"></span>' +
         (serverOk ? (chromiumOk ? 'Сервер Люмен активен (Chromium готов)' : 'Сервер Люмен активен (прокси-режим)') : 'Автономный режим (прямой веб)') +
@@ -4997,29 +4998,25 @@ WM.register({
       let targetSrc = u;
       const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i);
       if (ytMatch) {
-        targetSrc = SERVER_INFO.ok ? (baseOrigin + '/__youtube?v=' + ytMatch[1]) : ('youtube.html?v=' + ytMatch[1]);
+        targetSrc = SERVER_INFO.ok ? (baseOrigin + '/youtube.html?v=' + ytMatch[1]) : ('youtube.html?v=' + ytMatch[1]);
       } else if (/^https?:\/\/(?:www\.|m\.)?youtube\.com(?:\/.*)?$/i.test(u)) {
         let qMatch = u.match(/[?&]search_query=([^&#]+)/) || u.match(/[?&]q=([^&#]+)/);
         let qParam = qMatch ? ('?q=' + qMatch[1]) : '';
-        targetSrc = SERVER_INFO.ok ? (baseOrigin + '/__youtube' + qParam) : ('youtube.html' + qParam);
+        targetSrc = SERVER_INFO.ok ? (baseOrigin + '/youtube.html' + qParam) : ('youtube.html' + qParam);
       } else if (u.includes('youtube.html')) {
         targetSrc = u;
-      } else if (u.startsWith('https://www.google.com/search') && !u.includes('igu=1')) {
-        targetSrc = u + (u.includes('?') ? '&igu=1' : '?igu=1');
-      } else if (u === 'https://www.google.com/' || u === 'https://www.google.com') {
-        targetSrc = 'https://www.google.com/?igu=1';
+      } else if (SERVER_INFO.ok) {
+        // При запущенном server.py ВСЕ сайты (Google, VK, Яндекс, RuTube, Wikipedia, GitHub)
+        // работают через серверный прокси: снимаются X-Frame-Options, работает навигация внутри фрейма.
+        targetSrc = baseOrigin + '/__proxy?u=' + encodeURIComponent(u);
       } else {
-        if (SERVER_INFO.ok) {
-          targetSrc = baseOrigin + '/__proxy?u=' + encodeURIComponent(u);
+        // В автономном режиме (без server.py):
+        const isGoogle = /google\.[a-z.]+/i.test(u);
+        if (isGoogle) {
+          targetSrc = u + (u.includes('?') ? (u.includes('igu=1') ? '' : '&igu=1') : '?igu=1');
         } else {
-          const isGoogle = /google\.[a-z.]+/i.test(u);
-          if (!isGoogle) {
-            frame.removeAttribute('src');
-            frame.srcdoc = getSiteCardHtml(u);
-            status.textContent = 'Готово';
-            hideState();
-            return;
-          }
+          // Открываем сайт напрямую во фрейме
+          targetSrc = u;
         }
       }
       try {

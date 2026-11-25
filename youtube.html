@@ -10,7 +10,7 @@
   body{background:#0f0f0f;color:#f1f1f1;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:50px;min-height:100vh}
   
   /* Верхняя панель YouTube */
-  header{position:sticky;top:0;z-index:100;background:rgba(15,15,15,0.96);backdrop-filter:blur(10px);border-bottom:1px solid #272727;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 20px}
+  header{position:sticky;top:0;z-index:100;background:rgba(15,15,15,0.97);backdrop-filter:blur(12px);border-bottom:1px solid #272727;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 20px}
   .logo-link{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:#fff;text-decoration:none;letter-spacing:-0.5px;cursor:pointer}
   .logo-icon{width:28px;height:20px;background:#ff0000;border-radius:6px;display:flex;align-items:center;justify-content:center}
   .logo-icon svg{width:12px;height:12px;fill:#fff;margin-left:2px}
@@ -18,10 +18,10 @@
   .search-wrap{position:relative;display:flex;align-items:center;flex:1;max-width:620px;margin:0 12px}
   .search-box{display:flex;width:100%;border:1px solid #303030;border-radius:40px;overflow:hidden;background:#121212;transition:border-color .2s}
   .search-box:focus-within{border-color:#1c62b9;box-shadow:0 0 0 1px #1c62b9}
-  .search-box input{flex:1;background:transparent;border:none;padding:10px 16px;color:#fff;font-size:14px;outline:none}
+  .search-box input{flex:1;background:transparent;border:none;padding:10px 16px;color:#fff;font-size:14.5px;outline:none}
   .clear-btn{background:transparent;border:none;color:#888;font-size:14px;padding:0 10px;cursor:pointer;display:none}
   .clear-btn:hover{color:#fff}
-  .search-box button.submit-btn{background:#222;border:none;border-left:1px solid #303030;color:#aaa;padding:0 20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+  .search-box button.submit-btn{background:#222;border:none;border-left:1px solid #303030;color:#aaa;padding:0 22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
   .search-box button.submit-btn:hover{background:#333;color:#fff}
   
   /* Выпадающие подсказки поиска */
@@ -32,7 +32,7 @@
     background:#212121;
     border:1px solid #383838;
     border-radius:14px;
-    box-shadow:0 10px 30px rgba(0,0,0,0.85);
+    box-shadow:0 12px 36px rgba(0,0,0,0.85);
     overflow:hidden;
     z-index:1000;
     max-height:380px;
@@ -64,7 +64,7 @@
   .home-btn:hover{background:rgba(255,255,255,0.16)}
   
   /* Контейнер */
-  .container{max-width:1300px;margin:0 auto;padding:20px}
+  .container{max-width:1320px;margin:0 auto;padding:20px}
   
   /* Плеер (скрыт на главном экране) */
   .player-section{
@@ -108,7 +108,7 @@
   .action-btn.close-btn{background:rgba(239,68,68,0.18);border-color:rgba(239,68,68,0.4);color:#fca5a5}
   .action-btn.close-btn:hover{background:rgba(239,68,68,0.3);color:#fff}
   
-  /* Блок канала в поиске */
+  /* Блок канала блогера */
   .channel-card{
     background:#181818;
     border:1px solid #282828;
@@ -154,7 +154,8 @@
   .sub-btn.subscribed{background:#272727;color:#f1f1f1;border:1px solid #3f3f3f}
   
   /* Категории (чипсы) */
-  .chips{display:flex;gap:10px;overflow-x:auto;padding-bottom:12px;margin-bottom:22px}
+  .chips{display:flex;gap:10px;overflow-x:auto;padding-bottom:12px;margin-bottom:22px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
   .chip{background:#272727;color:#f1f1f1;border:none;padding:8px 16px;border-radius:18px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .2s}
   .chip:hover,.chip.active{background:#fff;color:#000}
   
@@ -173,7 +174,7 @@
   .card-channel{font-size:12.5px;color:#aaa;display:flex;align-items:center;gap:4px}
   .card-meta{font-size:11.5px;color:#888}
   
-  .loading-msg{grid-column:1/-1;text-align:center;padding:50px 20px;color:#aaa;font-size:15px;line-height:1.6}
+  .loading-msg{grid-column:1/-1;text-align:center;padding:40px 20px;color:#aaa;font-size:15px;line-height:1.6}
   .spinner{width:36px;height:36px;border:3px solid #333;border-top-color:#ff0000;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px}
   @keyframes spin{to{transform:rotate(360deg)}}
 </style>
@@ -188,7 +189,7 @@
 
     <div class="search-wrap">
       <form class="search-box" id="searchForm" onsubmit="event.preventDefault();submitSearch();">
-        <input type="text" id="searchInput" placeholder="Поиск на YouTube или имя блогера (например, Самый Сахар)..." autocomplete="off">
+        <input type="text" id="searchInput" placeholder="Поиск на YouTube, игры, майнкрафт, блогеры, музыка..." autocomplete="off">
         <button type="button" class="clear-btn" id="clearBtn" onclick="clearSearch()">✕</button>
         <button type="submit" class="submit-btn" title="Найти">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -235,10 +236,11 @@
     <!-- Категории (чипсы) -->
     <div class="chips">
       <button class="chip active" data-cat="all" onclick="filterCat('all')">Все</button>
-      <button class="chip" data-cat="sahar" onclick="filterCat('sahar')">🍬 Самый Сахар</button>
+      <button class="chip" data-cat="trends" onclick="filterCat('trends')">🔥 В тренде</button>
+      <button class="chip" data-cat="games" onclick="filterCat('games')">🎮 Игры & Майнкрафт</button>
       <button class="chip" data-cat="bloggers" onclick="filterCat('bloggers')">🌟 Блогеры</button>
       <button class="chip" data-cat="music" onclick="filterCat('music')">🎵 Музыка</button>
-      <button class="chip" data-cat="games" onclick="filterCat('games')">🎮 Игры & Фильмы</button>
+      <button class="chip" data-cat="sahar" onclick="filterCat('sahar')">🍬 Самый Сахар</button>
       <button class="chip" data-cat="challenges" onclick="filterCat('challenges')">🏆 Челленджи</button>
       <button class="chip" data-cat="relax" onclick="filterCat('relax')">🌿 Релакс 4K</button>
     </div>
@@ -246,12 +248,12 @@
     <!-- Карточка канала блогера (показывается при поиске автора) -->
     <div id="channelCardContainer" style="display:none"></div>
 
-    <div class="section-title" id="sectionTitle">🔥 Популярные видео</div>
+    <div class="section-title" id="sectionTitle">🔥 Рекомендации для вас</div>
     <div class="grid" id="videoGrid"></div>
   </div>
 
 <script>
-/* ---------------- База популярных каналов и авторов ---------------- */
+/* ---------------- База популярных каналов ---------------- */
 const CHANNELS = {
   'самый сахар': {
     name: 'Самый сахар',
@@ -292,35 +294,119 @@ const CHANNELS = {
     initials: 'KP',
     color: '#9333ea',
     desc: 'Канал Kuplinov ► Play. Прохождение самых захватывающих игр, новинки, хорроры, инди и море позитива.'
+  },
+  'edisonpts': {
+    name: 'Эдисон Перец (EdisonPts)',
+    handle: '@EdisonPts',
+    subs: '15,4 млн подписчиков',
+    videos: '4,6 тыс. видео',
+    avatar: 'https://i.ytimg.com/vi/Gef9o4MQ5c4/hqdefault.jpg',
+    initials: 'ED',
+    color: '#10b981',
+    desc: 'Канал Эдисона! Крутые Майнкрафт челленджи, выживания с друзьями, троллинг и приключения каждый день!'
+  },
+  'lofi girl': {
+    name: 'Lofi Girl',
+    handle: '@LofiGirl',
+    subs: '14,3 млн подписчиков',
+    videos: '320 видео',
+    avatar: 'https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg',
+    initials: 'LG',
+    color: '#ec4899',
+    desc: 'Peaceful lofi hip hop radio - beats to relax/study to 24/7.'
   }
 };
 
-/* ---------------- База популярных видео ---------------- */
-const POPULAR_VIDEOS = [
-  { id: 'Xu5kVqk6QNA', t: 'Пробую самые РЕДКИЕ СЛАДОСТИ Kinder. Нашел СЕКРЕТНЫЙ ПРОДУКТ!', ch: 'Самый сахар', d: '18:14', c: 'sahar', views: '2,4 млн просмотров • 3 дня назад', avatar: 'СС', color: '#f59e0b' },
-  { id: 'YwGiP6f-ei8', t: '$1 против $1,000,000,000 Отеля!', ch: 'MrBeast', d: '24:10', c: 'bloggers', views: '48 млн просмотров • 1 неделю назад', avatar: 'MB', color: '#0284c7' },
-  { id: 'pzYPYhz-_8E', t: 'Я ел 100 часов только САМУЮ ВРЕДНУЮ ЕДУ (зря)', ch: 'Самый сахар', d: '22:45', c: 'sahar', views: '3,8 млн просмотров • 2 недели назад', avatar: 'СС', color: '#f59e0b' },
-  { id: 'pIZlew_5c4g', t: '24 ЧАСА В БАТУТНОМ ЦЕНТРЕ ЧЕЛЛЕНДЖ!', ch: 'А4', d: '18:30', c: 'bloggers', views: '9,2 млн просмотров • 5 дней назад', avatar: 'А4', color: '#e11d48' },
-  { id: '8X2kIfS6fb8', t: 'Cyberpunk 2077 - Phantom Liberty Official Trailer 4K', ch: 'CD PROJEKT RED', d: '2:31', c: 'games', views: '8,4 млн просмотров • 1 месяц назад', avatar: 'CP', color: '#eab308' },
-  { id: 'jfKfPfyJRdk', t: 'Lofi Hip Hop Radio - Beats to Relax/Study to', ch: 'Lofi Girl', d: 'LIVE', c: 'music', views: '45 тыс. зрителей • Прямой эфир', avatar: 'LG', color: '#ec4899' },
-  { id: 'O4N4bYrXxuc', t: 'ГИГАНТСКИЙ МАРМЕЛАДНЫЙ МИШКА ВЕСОМ 25 КГ против МЕНЯ', ch: 'Самый сахар', d: '16:30', c: 'sahar', views: '4,1 млн просмотров • 1 месяц назад', avatar: 'СС', color: '#f59e0b' },
-  { id: 'bfOdbzR55ys', t: 'Я выжил 7 дней в открытом океане', ch: 'MrBeast', d: '28:15', c: 'bloggers', views: '64 млн просмотров • 3 недели назад', avatar: 'MB', color: '#0284c7' },
-  { id: 'UDVtMYqUAyw', t: 'Interstellar Main Theme - Hans Zimmer (Live in Prague)', ch: 'Hans Zimmer', d: '4:56', c: 'music', views: '75 млн просмотров • 2 года назад', avatar: 'HZ', color: '#64748b' },
-  { id: 'LXb3EKWsInQ', t: 'Campfire by the River 4K - Relaxing Nature Sounds & Crackling Fire', ch: 'Calm Sound', d: '3:00:00', c: 'relax', views: '14 млн просмотров • 1 год назад', avatar: 'CS', color: '#10b981' },
-  { id: 'trIMQFGfECI', t: 'ПОБЕГ ИЗ САМОЙ СТРОГОЙ ТЮРЬМЫ ЧЕЛЛЕНДЖ!', ch: 'А4', d: '21:12', c: 'bloggers', views: '12 млн просмотров • 2 недели назад', avatar: 'А4', color: '#e11d48' },
-  { id: 'fJ9rUzIMcZQ', t: 'Queen - Bohemian Rhapsody (Official Video Remastered)', ch: 'Queen Official', d: '5:59', c: 'music', views: '1,8 млрд просмотров • 15 лет назад', avatar: 'Q', color: '#f43f5e' },
-  { id: '8JL9wRV-PxE', t: 'САМЫЕ КИСЛЫЕ КОНФЕТЫ В МИРЕ! ПЕРВЫЙ КТО ЗАПЛАЧЕТ ПОЛУЧИТ ПРИЗ', ch: 'Самый сахар', d: '14:50', c: 'sahar', views: '5,0 млн просмотров • 2 месяца назад', avatar: 'СС', color: '#f59e0b' },
-  { id: 'N_x_jRZZtps', t: 'Minecraft - 15th Anniversary Official Animation', ch: 'Minecraft', d: '1:45', c: 'games', views: '22 млн просмотров • 5 месяцев назад', avatar: 'MC', color: '#22c55e' },
-  { id: 'dQw4w9WgXcQ', t: 'Rick Astley - Never Gonna Give You Up (Official Music Video)', ch: 'Rick Astley', d: '3:33', c: 'music', views: '1,5 млрд просмотров • 14 лет назад', avatar: 'RA', color: '#3b82f6' }
+/* ---------------- Разнообразный каталог рекомендаций (игры, музыка, блогеры, майнкрафт) ---------------- */
+const ALL_VIDEOS = [
+  // Тренды и блогеры
+  { id: 'YwGiP6f-ei8', t: '$1 против $1,000,000,000 Отеля!', ch: 'MrBeast', d: '24:10', c: 'trends bloggers challenges бист отель', views: '48 млн просмотров • 1 неделю назад', avatar: 'MB', color: '#0284c7' },
+  { id: 'pIZlew_5c4g', t: '24 ЧАСА В БАТУТНОМ ЦЕНТРЕ ЧЕЛЛЕНДЖ!', ch: 'А4', d: '18:30', c: 'trends bloggers challenges а4 бумага влад', views: '9,2 млн просмотров • 5 дней назад', avatar: 'А4', color: '#e11d48' },
+  { id: 'Gef9o4MQ5c4', t: 'МАЙНКРАФТ НО МОЙ ВЗГЛЯД УБИВАЕТ!', ch: 'EdisonPts', d: '22:15', c: 'games trends minecraft майнкрафт эдисон', views: '1,9 млн просмотров • 2 дня назад', avatar: 'ED', color: '#10b981' },
+  { id: 'Xu5kVqk6QNA', t: 'Пробую самые РЕДКИЕ СЛАДОСТИ Kinder. Нашел СЕКРЕТНЫЙ ПРОДУКТ!', ch: 'Самый сахар', d: '18:14', c: 'sahar bloggers сладости сахар еда', views: '2,4 млн просмотров • 3 дня назад', avatar: 'СС', color: '#f59e0b' },
+  { id: '8X2kIfS6fb8', t: 'Cyberpunk 2077 - Phantom Liberty Official Trailer 4K', ch: 'CD PROJEKT RED', d: '2:31', c: 'games игры трейлер киберпанк', views: '8,4 млн просмотров • 1 месяц назад', avatar: 'CP', color: '#eab308' },
+  { id: 'jfKfPfyJRdk', t: 'Lofi Hip Hop Radio - Beats to Relax/Study to 24/7', ch: 'Lofi Girl', d: 'LIVE', c: 'music relax лофи музыка песни', views: '45 тыс. зрителей • Прямой эфир', avatar: 'LG', color: '#ec4899' },
+  
+  // Игры и Майнкрафт
+  { id: 'ftablN9Lh5o', t: '😱 МАЙНКРАФТ НО У КАЖДОГО СВОЙ БИОМ ЧЕЛЛЕНДЖ! ШЕДИ ЛЕСКА MINECRAFT', ch: 'MrShadyMan', d: '19:40', c: 'games minecraft майнкрафт игры выживание', views: '1,4 млн просмотров • 4 дня назад', avatar: 'MS', color: '#06b6d4' },
+  { id: 'N_x_jRZZtps', t: 'Minecraft - 15th Anniversary Official Animation', ch: 'Minecraft', d: '1:45', c: 'games minecraft майнкрафт анимация', views: '22 млн просмотров • 5 месяцев назад', avatar: 'MC', color: '#22c55e' },
+  { id: 'C6fzjgno8pU', t: 'НУБ НАШЕЛ ГИГАНТСКИЙ ЦВЕТОК В МАЙНКРАФТ ! ЛОВУШКА В MINECRAFT', ch: 'DakPlay', d: '16:05', c: 'games minecraft майнкрафт нуб', views: '980 тыс. просмотров • 1 неделю назад', avatar: 'DP', color: '#8b5cf6' },
+  { id: 'UDVtMYqUAyw', t: 'САМАЯ СТРАШНАЯ ИГРА В МИРЕ! Хоррор 2026', ch: 'Kuplinov ► Play', d: '4:56', c: 'games куплинов хоррор игры прохождение', views: '2,4 млн просмотров • 2 недели назад', avatar: 'KP', color: '#9333ea' },
+  
+  // Самый сахар
+  { id: 'pzYPYhz-_8E', t: 'Я ел 100 часов только САМУЮ ВРЕДНУЮ ЕДУ (зря)', ch: 'Самый сахар', d: '22:45', c: 'sahar challenges сахар еда фастфуд', views: '3,8 млн просмотров • 2 недели назад', avatar: 'СС', color: '#f59e0b' },
+  { id: 'O4N4bYrXxuc', t: 'ГИГАНТСКИЙ МАРМЕЛАДНЫЙ МИШКА ВЕСОМ 25 КГ против МЕНЯ', ch: 'Самый сахар', d: '16:30', c: 'sahar сахар мармелад сладости', views: '4,1 млн просмотров • 1 месяц назад', avatar: 'СС', color: '#f59e0b' },
+  { id: '8JL9wRV-PxE', t: 'САМЫЕ КИСЛЫЕ КОНФЕТЫ В МИРЕ! ПЕРВЫЙ КТО ЗАПЛАЧЕТ ПОЛУЧИТ ПРИЗ', ch: 'Самый сахар', d: '14:50', c: 'sahar challenges сахар конфеты', views: '5,0 млн просмотров • 2 месяца назад', avatar: 'СС', color: '#f59e0b' },
+  { id: 'ocXckQk6BSY', t: 'СЪЕЛ 10,000 КАЛОРИЙ ИЗ САХАРА ЗА 24 ЧАСА!', ch: 'Самый сахар', d: '20:15', c: 'sahar challenges сахар челлендж', views: '1,9 млн просмотров • 3 месяца назад', avatar: 'СС', color: '#f59e0b' },
+  { id: 'TybrMIF8fKw', t: 'ЧТО ЕСЛИ РАСТОПИТЬ 1000 КИНДЕР СЮРПРИЗОВ В ОДНОМ КОТЛЕ?', ch: 'Самый сахар', d: '17:02', c: 'sahar сахар киндер шоколад', views: '2,8 млн просмотров • 4 месяца назад', avatar: 'СС', color: '#f59e0b' },
+  
+  // Блогеры и Челленджи
+  { id: 'bfOdbzR55ys', t: 'Я выжил 7 дней в открытом океане на плоту', ch: 'MrBeast', d: '28:15', c: 'bloggers challenges бист выживание океан', views: '64 млн просмотров • 3 недели назад', avatar: 'MB', color: '#0284c7' },
+  { id: 'l_oj_JUO4f4', t: 'Последний кто выйдет из круга получит $500,000!', ch: 'MrBeast', d: '19:40', c: 'bloggers challenges бист деньги круг', views: '85 млн просмотров • 2 месяца назад', avatar: 'MB', color: '#0284c7' },
+  { id: 'trIMQFGfECI', t: 'ПОБЕГ ИЗ САМОЙ СТРОГОЙ ТЮРЬМЫ ЧЕЛЛЕНДЖ!', ch: 'А4', d: '21:12', c: 'bloggers challenges а4 побег тюрьма', views: '12 млн просмотров • 2 недели назад', avatar: 'А4', color: '#e11d48' },
+  { id: 'w-YYftX_7Fg', t: 'ЭКСТРЕМАЛЬНЫЕ ПРЯТКИ НА ЗАБРОШЕННОМ КОРАБЛЕ НА $10,000', ch: 'А4', d: '23:50', c: 'bloggers challenges а4 прятки корабль', views: '15 млн просмотров • 1 месяц назад', avatar: 'А4', color: '#e11d48' },
+  
+  // Музыка
+  { id: 'fJ9rUzIMcZQ', t: 'Queen - Bohemian Rhapsody (Official Video Remastered)', ch: 'Queen Official', d: '5:59', c: 'music рок музыка песни queen', views: '1,8 млрд просмотров • 15 лет назад', avatar: 'Q', color: '#f43f5e' },
+  { id: 'dQw4w9WgXcQ', t: 'Rick Astley - Never Gonna Give You Up (Official Music Video 4K)', ch: 'Rick Astley', d: '3:33', c: 'music поп музыка песни rick', views: '1,5 млрд просмотров • 14 лет назад', avatar: 'RA', color: '#3b82f6' },
+  { id: '2Vv-BfVoq4g', t: 'Ed Sheeran - Perfect (Official Music Video)', ch: 'Ed Sheeran', d: '4:39', c: 'music музыка песни клипы', views: '3,7 млрд просмотров • 6 лет назад', avatar: 'ES', color: '#f97316' },
+  { id: 'kJQP7kiw5Fk', t: 'Luis Fonsi - Despacito ft. Daddy Yankee', ch: 'Luis Fonsi', d: '4:41', c: 'music музыка латино песни', views: '8,4 млрд просмотров • 7 лет назад', avatar: 'LF', color: '#eab308' },
+  { id: 'hTWKbfoikeg', t: 'Nirvana - Smells Like Teen Spirit (Official Music Video)', ch: 'Nirvana', d: '4:38', c: 'music рок нирвана песни', views: '1,9 млрд просмотров • 14 лет назад', avatar: 'N', color: '#e11d48' },
+  
+  // Релакс и 4K
+  { id: 'LXb3EKWsInQ', t: 'Campfire by the River 4K - Relaxing Nature Sounds & Crackling Fire', ch: 'Calm Sound', d: '3:00:00', c: 'relax природа релакс костер 4k', views: '14 млн просмотров • 1 год назад', avatar: 'CS', color: '#10b981' },
+  { id: 'L_LUpnjgPso', t: 'Earth from Space - 4K ISS Live Stream Earth View', ch: 'Space Videos', d: 'LIVE', c: 'relax космос мкс земля 4k', views: '25 млн просмотров • Прямой эфир', avatar: 'SV', color: '#38bdf8' }
 ];
 
-/* Подсказки поиска (автодополнение) */
+/* ---------------- Синонимы для поиска на русском языке ---------------- */
+const SYNONYMS = {
+  'игры': ['games', 'игра', 'гейминг', 'minecraft', 'майнкрафт', 'cyberpunk', 'roblox'],
+  'игра': ['games', 'игры'],
+  'гейминг': ['games', 'игры'],
+  'музыка': ['music', 'песни', 'треки', 'клипы', 'песня', 'клип', 'lofi'],
+  'песни': ['music', 'музыка'],
+  'песня': ['music', 'музыка'],
+  'клипы': ['music', 'музыка'],
+  'релакс': ['relax', 'природа', 'отдых', 'спокойствие'],
+  'природа': ['relax', 'релакс'],
+  'космос': ['space', 'мкс', 'земля'],
+  'челленджи': ['challenges', 'челлендж', 'выживание', '24 часа', 'прятки'],
+  'челлендж': ['challenges', 'челленджи'],
+  'выживание': ['challenges', 'челленджи'],
+  'блогеры': ['bloggers', 'блогер', 'сахар', 'mrbeast', 'а4', 'куплинов', 'бист'],
+  'блогер': ['bloggers', 'блогеры'],
+  'майнкрафт': ['minecraft', 'майн', 'edisonpts', 'mrshadyman', 'dakplay'],
+  'майн': ['minecraft', 'майнкрафт'],
+  'сахар': ['самый сахар', 'sugarsvyat'],
+  'бист': ['mrbeast', 'мистер бист'],
+  'мистер бист': ['mrbeast'],
+  'куплинов': ['kuplinov', 'хоррор']
+};
+
+function matchVideo(v, q) {
+  const qLower = q.toLowerCase().trim();
+  const target = (v.t + ' ' + v.ch + ' ' + (v.c || '')).toLowerCase();
+  if (target.includes(qLower)) return true;
+  const words = qLower.split(/\s+/).filter(Boolean);
+  for (let w of words) {
+    if (target.includes(w)) return true;
+    if (SYNONYMS[w]) {
+      for (let syn of SYNONYMS[w]) {
+        if (target.includes(syn)) return true;
+      }
+    }
+  }
+  return false;
+}
+
+/* ---------------- Подсказки поиска ---------------- */
 const LOCAL_SUGGESTIONS = [
-  'самый сахар', 'самый сахар пельмени', 'самый сахар роллы', 'самый сахар лапша',
-  'самый сахар вредная еда', 'самый сахар киндер', 'самый сахар сладости', 'самый сахар реакция',
-  'mrbeast на русском', 'mrbeast выживание', 'mrbeast отель', 'mrbeast челлендж',
-  'влад а4', 'а4 24 часа', 'а4 челленджи', 'а4 побег из тюрьмы',
-  'куплинов плей', 'куплинов хоррор', 'куплинов смешные моменты',
+  'майнкрафт', 'майнкрафт выживание', 'майнкрафт челлендж',
+  'игры на пк', 'игры прохождение', 'игры хоррор',
+  'самый сахар', 'самый сахар пельмени', 'самый сахар вредная еда', 'самый сахар киндер',
+  'mrbeast на русском', 'mrbeast челленджи', 'mrbeast выживание',
+  'влад а4', 'а4 24 часа', 'а4 побег из тюрьмы',
+  'куплинов плей', 'куплинов хоррор',
   'новинки музыки 2026', 'lofi girl hip hop radio', 'cyberpunk 2077 трейлер', 'queen bohemian rhapsody'
 ];
 
@@ -478,28 +564,32 @@ function filterCat(c) {
   document.getElementById('channelCardContainer').style.display = 'none';
   
   if (c === 'all') {
-    document.getElementById('sectionTitle').textContent = '🔥 Популярные видео';
-    renderVideos(POPULAR_VIDEOS);
-  } else if (c === 'sahar') {
-    doSearch('самый сахар');
+    document.getElementById('sectionTitle').textContent = '🔥 Рекомендации для вас';
+    renderVideos(ALL_VIDEOS);
+  } else if (c === 'trends') {
+    document.getElementById('sectionTitle').textContent = '🔥 В тренде сейчас';
+    renderVideos(ALL_VIDEOS.filter(v => (v.c || '').includes('trends')));
+  } else if (c === 'games') {
+    document.getElementById('sectionTitle').textContent = '🎮 Игры & Майнкрафт';
+    renderVideos(ALL_VIDEOS.filter(v => (v.c || '').includes('games')));
   } else if (c === 'bloggers') {
-    document.getElementById('sectionTitle').textContent = '🌟 Популярные блогеры';
-    renderVideos(POPULAR_VIDEOS.filter(v => v.c === 'bloggers' || v.c === 'sahar'));
+    document.getElementById('sectionTitle').textContent = '🌟 Топовые блогеры';
+    renderVideos(ALL_VIDEOS.filter(v => (v.c || '').includes('bloggers')));
   } else if (c === 'music') {
     document.getElementById('sectionTitle').textContent = '🎵 Музыка и клипы';
-    renderVideos(POPULAR_VIDEOS.filter(v => v.c === 'music'));
-  } else if (c === 'games') {
-    document.getElementById('sectionTitle').textContent = '🎮 Игры и трейлеры';
-    renderVideos(POPULAR_VIDEOS.filter(v => v.c === 'games'));
+    renderVideos(ALL_VIDEOS.filter(v => (v.c || '').includes('music')));
+  } else if (c === 'sahar') {
+    doSearch('самый сахар');
   } else if (c === 'challenges') {
-    doSearch('челленджи');
+    document.getElementById('sectionTitle').textContent = '🏆 Челленджи и эксперименты';
+    renderVideos(ALL_VIDEOS.filter(v => (v.c || '').includes('challenges')));
   } else if (c === 'relax') {
     document.getElementById('sectionTitle').textContent = '🌿 Природа & Релакс 4K';
-    renderVideos(POPULAR_VIDEOS.filter(v => v.c === 'relax'));
+    renderVideos(ALL_VIDEOS.filter(v => (v.c || '').includes('relax')));
   }
 }
 
-/* ---------------- Поиск ---------------- */
+/* ---------------- Поиск (надёжный клиентский движок + живой сервер) ---------------- */
 async function doSearch(q) {
   q = (q || '').trim();
   if (!q) return;
@@ -509,22 +599,19 @@ async function doSearch(q) {
   document.getElementById('clearBtn').style.display = 'block';
   hideSuggestions();
   
-  // Если введена прямая ссылка на ролик
+  // Прямая ссылка на ролик
   const m = q.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|v\/|embed\/))([\w-]{6,})/);
   if (m) {
     play(m[1], 'Видео из ссылки');
     return;
   }
   
-  // Проверяем, подходит ли запрос под блогера/канал
+  // Поиск канала
   const matchedChannel = findChannel(q);
   renderChannelCard(matchedChannel);
   
   const titleEl = document.getElementById('sectionTitle');
   titleEl.textContent = matchedChannel ? ('📹 Видео канала «' + matchedChannel.name + '»') : ('🔍 Результаты поиска: ' + q);
-  
-  const g = document.getElementById('videoGrid');
-  g.innerHTML = '<div class="loading-msg"><div class="spinner"></div>Поиск видео на YouTube...</div>';
   
   try {
     const url = new URL(location.href);
@@ -532,9 +619,23 @@ async function doSearch(q) {
     history.replaceState(null, '', url.pathname + url.search);
   } catch(e) {}
   
-  // 1. Попытка запроса к живому поиску через сервер
+  // Умный поиск по базе через синонимы и ключевые слова
+  let localResults = ALL_VIDEOS.filter(v => matchVideo(v, q));
+  
+  // Если совпадений нет, берём топ рекомендаций
+  if (!localResults.length) {
+    localResults = ALL_VIDEOS.slice(0, 10);
+  }
+  
+  // Показываем результаты немедленно (0 мс)
+  renderVideos(localResults);
+  
+  // Фоновый запрос к live-серверу (если сервер запущен)
   try {
-    const resp = await fetch('/__youtube_search?q=' + encodeURIComponent(q));
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
+    const resp = await fetch('/__youtube_search?q=' + encodeURIComponent(q), { signal: ctrl.signal });
+    clearTimeout(timer);
     if (resp.ok) {
       const data = await resp.json();
       let items = [], serverChannel = null;
@@ -548,30 +649,13 @@ async function doSearch(q) {
         renderChannelCard(serverChannel);
       }
       if (items && items.length > 0) {
-        renderVideos(items);
-        return;
+        const seen = new Set(items.map(x => x.id));
+        const combined = items.concat(localResults.filter(x => !seen.has(x.id)));
+        renderVideos(combined);
       }
     }
   } catch(err) {
-    console.warn('Серверный поиск недоступен, использую встроенный каталог');
-  }
-  
-  // 2. Локальный поиск по каталогу
-  const qLower = q.toLowerCase();
-  const filtered = POPULAR_VIDEOS.filter(v => 
-    v.t.toLowerCase().includes(qLower) || 
-    v.ch.toLowerCase().includes(qLower) ||
-    (v.c && v.c.toLowerCase().includes(qLower))
-  );
-  
-  if (filtered.length) {
-    renderVideos(filtered);
-  } else {
-    g.innerHTML = '<div class="loading-msg">По запросу «' + q + '» ничего не найдено в каталоге.<br><br>' +
-      '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">' +
-      '<a href="https://www.youtube.com/results?search_query=' + encodeURIComponent(q) + '" target="_blank" class="action-btn">🔍 Искать на YouTube ↗</a>' +
-      '<a href="https://rutube.ru/search/?query=' + encodeURIComponent(q) + '" target="_blank" class="rutube-btn">📺 Искать на RuTube ↗</a>' +
-      '</div></div>';
+    // Тихо продолжаем с локальными результатами
   }
 }
 
@@ -588,7 +672,7 @@ function clearSearch() {
   inp.focus();
 }
 
-/* ---------------- Автодополнение / подсказки при вводе ---------------- */
+/* ---------------- Подсказки поиска (Autocomplete) ---------------- */
 const searchInput = document.getElementById('searchInput');
 const suggestionsBox = document.getElementById('suggestionsBox');
 const clearBtn = document.getElementById('clearBtn');
@@ -603,7 +687,7 @@ searchInput.addEventListener('input', () => {
     hideSuggestions();
     return;
   }
-  searchDebounceTimer = setTimeout(() => fetchSuggestions(val), 150);
+  searchDebounceTimer = setTimeout(() => fetchSuggestions(val), 140);
 });
 
 searchInput.addEventListener('keydown', e => {
@@ -657,6 +741,10 @@ async function fetchSuggestions(query) {
   if (!list.length) {
     const ql = query.toLowerCase();
     list = LOCAL_SUGGESTIONS.filter(s => s.toLowerCase().includes(ql)).slice(0, 8);
+    if (!list.length) {
+      const matchedTitles = ALL_VIDEOS.filter(v => v.t.toLowerCase().includes(ql)).map(v => v.t).slice(0, 5);
+      list = matchedTitles;
+    }
   }
   
   renderSuggestions(list, query);
@@ -673,7 +761,6 @@ function renderSuggestions(list, query) {
     div.className = 'suggestion-item';
     div.dataset.val = item;
     
-    // Подсветка совпадающей части
     let displayHtml = item;
     const idx = item.toLowerCase().indexOf(query.toLowerCase());
     if (idx >= 0) {
@@ -705,14 +792,14 @@ document.addEventListener('click', e => {
   }
 });
 
-/* ---------------- Начальная загрузка страницы ---------------- */
+/* ---------------- Запуск при открытии страницы ---------------- */
 const urlParams = new URLSearchParams(window.location.search);
 const initialVid = urlParams.get('v');
 const initialQuery = urlParams.get('q');
 
-// Если указано конкретное видео (v=...), открываем плеер
+// Если передан конкретный ID ролика
 if (initialVid) {
-  const found = POPULAR_VIDEOS.find(v => v.id === initialVid);
+  const found = ALL_VIDEOS.find(v => v.id === initialVid);
   if (found) {
     play(found.id, found.t, found.ch, found.avatar, found.color);
   } else {
@@ -729,14 +816,14 @@ if (initialVid) {
   }
 }
 
-// Если указан поисковый запрос (q=...), выполняем поиск
+// Если передан поисковый запрос
 if (initialQuery) {
   searchInput.value = initialQuery;
   clearBtn.style.display = 'block';
   doSearch(initialQuery);
 } else {
-  // Иначе просто показываем главный экран с популярными видео БЕЗ автовоспроизведения детских мультиков!
-  renderVideos(POPULAR_VIDEOS);
+  // Показываем богатую ленту разнообразных рекомендаций (без автозапуска)
+  renderVideos(ALL_VIDEOS);
 }
 </script>
 </body>

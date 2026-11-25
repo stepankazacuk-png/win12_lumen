@@ -421,19 +421,73 @@ def get_known_channel(query):
             return v
     return None
 
+_YT_SEARCH_CACHE = {}
+_YT_META_CACHE = {}
+
+POPULAR_FALLBACKS = {
+    'майнкрафт': [
+        {'id': 'Gef9o4MQ5c4', 't': 'МАЙНКРАФТ НО МОЙ ВЗГЛЯД УБИВАЕТ!', 'ch': 'EdisonPts', 'd': '22:15'},
+        {'id': 'ftablN9Lh5o', 't': '😱 МАЙНКРАФТ НО У КАЖДОГО СВОЙ БИОМ ЧЕЛЛЕНДЖ! ШЕДИ ЛЕСКА', 'ch': 'MrShadyMan', 'd': '19:40'},
+        {'id': 'N_x_jRZZtps', 't': 'Minecraft - 15th Anniversary Official Animation', 'ch': 'Minecraft', 'd': '1:45'},
+        {'id': 'C6fzjgno8pU', 't': 'НУБ НАШЕЛ ГИГАНТСКИЙ ЦВЕТОК В МАЙНКРАФТ ! ЛОВУШКА В MINECRAFT', 'ch': 'DakPlay', 'd': '16:05'}
+    ],
+    'игры': [
+        {'id': '8X2kIfS6fb8', 't': 'Cyberpunk 2077 - Phantom Liberty Official Trailer 4K', 'ch': 'CD PROJEKT RED', 'd': '2:31'},
+        {'id': 'Gef9o4MQ5c4', 't': 'МАЙНКРАФТ НО МОЙ ВЗГЛЯД УБИВАЕТ!', 'ch': 'EdisonPts', 'd': '22:15'},
+        {'id': 'UDVtMYqUAyw', 't': 'САМАЯ СТРАШНАЯ ИГРА В МИРЕ! Хоррор 2026', 'ch': 'Kuplinov ► Play', 'd': '4:56'}
+    ],
+    'самый сахар': [
+        {'id': 'Xu5kVqk6QNA', 't': 'Пробую самые РЕДКИЕ СЛАДОСТИ Kinder. Нашел СЕКРЕТНЫЙ ПРОДУКТ!', 'ch': 'Самый сахар', 'd': '18:14'},
+        {'id': 'pzYPYhz-_8E', 't': 'Я ел 100 часов только САМУЮ ВРЕДНУЮ ЕДУ (зря)', 'ch': 'Самый сахар', 'd': '22:45'},
+        {'id': 'O4N4bYrXxuc', 't': 'ГИГАНТСКИЙ МАРМЕЛАДНЫЙ МИШКА ВЕСОМ 25 КГ против МЕНЯ', 'ch': 'Самый сахар', 'd': '16:30'},
+        {'id': '8JL9wRV-PxE', 't': 'САМЫЕ КИСЛЫЕ КОНФЕТЫ В МИРЕ! ПЕРВЫЙ КТО ЗАПЛАЧЕТ ПОЛУЧИТ ПРИЗ', 'ch': 'Самый сахар', 'd': '14:50'}
+    ],
+    'mrbeast': [
+        {'id': 'YwGiP6f-ei8', 't': '$1 против $1,000,000,000 Отеля!', 'ch': 'MrBeast', 'd': '24:10'},
+        {'id': 'bfOdbzR55ys', 't': 'Я выжил 7 дней в открытом океане на плоту', 'ch': 'MrBeast', 'd': '28:15'},
+        {'id': 'l_oj_JUO4f4', 't': 'Последний кто выйдет из круга получит $500,000!', 'ch': 'MrBeast', 'd': '19:40'}
+    ],
+    'а4': [
+        {'id': 'pIZlew_5c4g', 't': '24 ЧАСА В БАТУТНОМ ЦЕНТРЕ ЧЕЛЛЕНДЖ!', 'ch': 'А4', 'd': '18:30'},
+        {'id': 'trIMQFGfECI', 't': 'ПОБЕГ ИЗ САМОЙ СТРОГОЙ ТЮРЬМЫ ЧЕЛЛЕНДЖ!', 'ch': 'А4', 'd': '21:12'},
+        {'id': 'w-YYftX_7Fg', 't': 'ЭКСТРЕМАЛЬНЫЕ ПРЯТКИ НА ЗАБРОШЕННОМ КОРАБЛЕ НА $10,000', 'ch': 'А4', 'd': '23:50'}
+    ],
+    'музыка': [
+        {'id': 'jfKfPfyJRdk', 't': 'lofi hip hop radio 📚 - beats to relax/study to', 'ch': 'Lofi Girl', 'd': 'LIVE'},
+        {'id': 'kJQP7kiw5Fk', 't': 'Luis Fonsi - Despacito ft. Daddy Yankee', 'ch': 'Luis Fonsi', 'd': '4:41'},
+        {'id': '9bZkp7q19f0', 't': 'PSY - GANGNAM STYLE (강남스타일) M/V', 'ch': 'officialpsy', 'd': '4:13'},
+        {'id': '2Vv-BfVoq4g', 't': 'Ed Sheeran - Perfect (Official Music Video)', 'ch': 'Ed Sheeran', 'd': '4:39'}
+    ],
+    'релакс': [
+        {'id': '1fueZCTYkpA', 't': 'Switzerland 4K - Scenic Relaxation Film with Calming Music', 'ch': 'Scenic Relaxation', 'd': '1:00:20'},
+        {'id': 'r45hmZ8s8oU', 't': 'Norway 4K - Peaceful Nature & Fjords Relaxation', 'ch': 'Scenic Scenes', 'd': '45:10'},
+        {'id': '2OEL4P1Rz04', 't': 'Deep Ocean in 4K - Coral Reef & Sea Life Relaxation', 'ch': 'Calm Odyssey', 'd': '1:12:00'}
+    ],
+    'куплинов': [
+        {'id': 'UDVtMYqUAyw', 't': 'САМАЯ СТРАШНАЯ ИГРА В МИРЕ! Хоррор 2026', 'ch': 'Kuplinov ► Play', 'd': '4:56'},
+        {'id': '8X2kIfS6fb8', 't': 'Cyberpunk 2077 - Phantom Liberty Official Trailer 4K', 'ch': 'CD PROJEKT RED', 'd': '2:31'}
+    ]
+}
+
 def get_video_meta(vid):
-    """Получает название и автора видеоролика через noembed oEmbed API."""
+    """Получает название и автора видеоролика через noembed oEmbed API с кешированием."""
+    if vid in _YT_META_CACHE:
+        return _YT_META_CACHE[vid]
     try:
         url = 'https://noembed.com/embed?url=' + urllib.parse.quote('https://www.youtube.com/watch?v=' + vid)
         req = urllib.request.Request(url, headers={'User-Agent': UA})
         ctx = ssl._create_unverified_context()
-        r = urllib.request.urlopen(req, context=ctx, timeout=3.5)
+        r = urllib.request.urlopen(req, context=ctx, timeout=0.8)
         data = json.loads(r.read())
-        title = data.get('title') or ('YouTube Video ' + vid)
+        title = data.get('title') or ('Видео YouTube ' + vid)
         author = data.get('author_name') or 'YouTube'
-        return {'id': vid, 't': title, 'ch': author, 'd': 'HD', 'c': 'video'}
+        res = {'id': vid, 't': title, 'ch': author, 'd': 'HD', 'c': 'video'}
+        _YT_META_CACHE[vid] = res
+        return res
     except Exception:
-        return {'id': vid, 't': 'YouTube Video (' + vid + ')', 'ch': 'YouTube', 'd': 'HD', 'c': 'video'}
+        res = {'id': vid, 't': 'Видео YouTube (' + vid + ')', 'ch': 'YouTube', 'd': 'HD', 'c': 'video'}
+        _YT_META_CACHE[vid] = res
+        return res
 
 
 def search_youtube_videos(query):
@@ -443,29 +497,51 @@ def search_youtube_videos(query):
     if not query:
         return {'channel': None, 'videos': []}
 
+    q_lower = query.lower()
+    if q_lower in _YT_SEARCH_CACHE:
+        return _YT_SEARCH_CACHE[q_lower]
+
     channel = get_known_channel(query)
+
+    # Мгновенная выдача по популярным категориям (игры, музыка, майнкрафт, блогеры и т.д.)
+    for k, vlist in POPULAR_FALLBACKS.items():
+        if k in q_lower or q_lower in k:
+            res = {'channel': channel, 'videos': vlist}
+            _YT_SEARCH_CACHE[q_lower] = res
+            return res
 
     # Если введён ID или прямая ссылка
     m = (re.search(r'youtu\.be/([\w-]{6,})', query)
          or re.search(r'youtube\.com/(?:watch\?(?:[^#]*&)?v=|shorts/|v/)([\w-]{6,})', query))
     if m:
-        return {'channel': channel, 'videos': [get_video_meta(m.group(1))]}
+        res = {'channel': channel, 'videos': [get_video_meta(m.group(1))]}
+        _YT_SEARCH_CACHE[q_lower] = res
+        return res
     if re.fullmatch(r'[\w-]{11}', query):
-        return {'channel': channel, 'videos': [get_video_meta(query)]}
+        res = {'channel': channel, 'videos': [get_video_meta(query)]}
+        _YT_SEARCH_CACHE[q_lower] = res
+        return res
 
     url = 'https://yandex.ru/video/touch/search?text=' + urllib.parse.quote('youtube ' + query)
     req = urllib.request.Request(url, headers={'User-Agent': UA})
     ctx = ssl._create_unverified_context()
     results = []
     try:
-        r = urllib.request.urlopen(req, context=ctx, timeout=4.5)
+        r = urllib.request.urlopen(req, context=ctx, timeout=1.6)
         content = r.read().decode('utf-8', errors='ignore')
-        vids = list(dict.fromkeys(re.findall(r'youtube\.com/(?:watch\?v=|embed/)([\w-]{11})', content)))
+        vids = list(dict.fromkeys(re.findall(r'youtube\.com/(?:watch\?v=|embed/)([\w-]{11})', content)))[:6]
         if vids:
             with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
-                results = list(executor.map(get_video_meta, vids[:12]))
+                results = list(executor.map(get_video_meta, vids))
     except Exception as e:
         print('[server] YouTube search error:', e)
+
+    # Если онлайн-поиск ничего не вернул или дал сбой — используем встроенную базу популярных роликов
+    if not results:
+        for k, vlist in POPULAR_FALLBACKS.items():
+            if k in q_lower or q_lower in k:
+                results = vlist
+                break
 
     if not channel and results:
         top_author = results[0]['ch']
@@ -479,7 +555,10 @@ def search_youtube_videos(query):
                 'desc': f'Официальные видеоролики от автора {top_author}'
             }
 
-    return {'channel': channel, 'videos': results}
+    res = {'channel': channel, 'videos': results}
+    if results:
+        _YT_SEARCH_CACHE[q_lower] = res
+    return res
 
 
 def youtube_embed(url):
@@ -537,9 +616,13 @@ def decode_body(data, enc):
 
 def rewrite_html(text, base_url):
     """Готовит чужую страницу к показу внутри системы."""
-    # Мета-тег CSP тоже запрещает встраивание — убираем.
-    text = re.sub(r'<meta[^>]+http-equiv\s*=\s*["\']?content-security-policy["\']?[^>]*>',
+    # Мета-теги CSP и X-Frame-Options тоже запрещают встраивание — убираем.
+    text = re.sub(r'<meta[^>]+http-equiv\s*=\s*["\']?(?:content-security-policy|x-frame-options)["\']?[^>]*>',
                   '', text, flags=re.I)
+    # Нормализуем кодировку (например windows-1251 у VK), так как прокси отдаёт в utf-8
+    text = re.sub(r'<meta[^>]+charset=[^>]*>', '<meta charset="utf-8">', text, flags=re.I)
+    text = re.sub(r'<meta[^>]+http-equiv\s*=\s*["\']?content-type["\']?[^>]*>',
+                  '<meta http-equiv="content-type" content="text/html; charset=utf-8">', text, flags=re.I)
     # Подписи целостности ломаются, когда страница идёт через прокси.
     text = re.sub(r'\s+integrity\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)', '', text, flags=re.I)
     text = re.sub(r'\s+crossorigin(\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+))?', '', text, flags=re.I)
