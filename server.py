@@ -477,7 +477,7 @@ def get_video_meta(vid):
         url = 'https://noembed.com/embed?url=' + urllib.parse.quote('https://www.youtube.com/watch?v=' + vid)
         req = urllib.request.Request(url, headers={'User-Agent': UA})
         ctx = ssl._create_unverified_context()
-        r = urllib.request.urlopen(req, context=ctx, timeout=0.8)
+        r = urllib.request.urlopen(req, context=ctx, timeout=1.5)
         data = json.loads(r.read())
         title = data.get('title') or ('Видео YouTube ' + vid)
         author = data.get('author_name') or 'YouTube'
@@ -491,8 +491,8 @@ def get_video_meta(vid):
 
 
 def search_youtube_videos(query):
-    """Ищет видео на YouTube через мобильный поиск Яндекс.Видео (без блокировок)
-    и обогащает карточки названиями роликов и информацией о канале."""
+    """Ищет видео на YouTube напрямую через поиск YouTube (ytInitialData) с извлечением
+    каналов, метаданных и длительности, с резервным поиском через Яндекс.Видео."""
     query = (query or '').strip()
     if not query:
         return {'channel': None, 'videos': []}
@@ -503,14 +503,7 @@ def search_youtube_videos(query):
 
     channel = get_known_channel(query)
 
-    # Мгновенная выдача по популярным категориям (игры, музыка, майнкрафт, блогеры и т.д.)
-    for k, vlist in POPULAR_FALLBACKS.items():
-        if k in q_lower or q_lower in k:
-            res = {'channel': channel, 'videos': vlist}
-            _YT_SEARCH_CACHE[q_lower] = res
-            return res
-
-    # Если введён ID или прямая ссылка
+    # 1. Если введён ID или прямая ссылка
     m = (re.search(r'youtu\.be/([\w-]{6,})', query)
          or re.search(r'youtube\.com/(?:watch\?(?:[^#]*&)?v=|shorts/|v/)([\w-]{6,})', query))
     if m:
@@ -522,21 +515,116 @@ def search_youtube_videos(query):
         _YT_SEARCH_CACHE[q_lower] = res
         return res
 
-    url = 'https://yandex.ru/video/touch/search?text=' + urllib.parse.quote('youtube ' + query)
-    req = urllib.request.Request(url, headers={'User-Agent': UA})
-    ctx = ssl._create_unverified_context()
+    # 2. Настоящий поиск YouTube (парсинг ytInitialData для videoRenderer и lockupViewModel)
     results = []
     try:
-        r = urllib.request.urlopen(req, context=ctx, timeout=1.6)
+        url = 'https://www.youtube.com/results?search_query=' + urllib.parse.quote(query)
+        req = urllib.request.Request(url, headers={
+            'User-Agent': UA,
+            'Accept-Language': 'ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7'
+        })
+        ctx = ssl._create_unverified_context()
+        r = urllib.request.urlopen(req, context=ctx, timeout=3.5)
         content = r.read().decode('utf-8', errors='ignore')
-        vids = list(dict.fromkeys(re.findall(r'youtube\.com/(?:watch\?v=|embed/)([\w-]{11})', content)))[:6]
-        if vids:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
-                results = list(executor.map(get_video_meta, vids))
-    except Exception as e:
-        print('[server] YouTube search error:', e)
 
-    # Если онлайн-поиск ничего не вернул или дал сбой — используем встроенную базу популярных роликов
+        m_data = re.search(r'ytInitialData\s*=\s*({.+?});</script>', content)
+        if m_data:
+            data = json.loads(m_data.group(1))
+
+            def walk(obj):
+                nonlocal channel
+                if isinstance(obj, dict):
+                    # Карточка канала блогера
+                    if not channel and 'channelRenderer' in obj:
+                        cr = obj['channelRenderer']
+                        title = cr.get('title', {}).get('simpleText') or ''
+                        subs = cr.get('subscriberCountText', {}).get('simpleText') or ''
+                        avatar = ''
+                        if 'thumbnail' in cr and 'thumbnails' in cr['thumbnail'] and cr['thumbnail']['thumbnails']:
+                            avatar = cr['thumbnail']['thumbnails'][-1].get('url', '')
+                            if avatar.startswith('//'):
+                                avatar = 'https:' + avatar
+                        desc = ''
+                        if 'descriptionSnippet' in cr and 'runs' in cr['descriptionSnippet']:
+                            desc = ''.join(x.get('text', '') for x in cr['descriptionSnippet']['runs'])
+                        handle = cr.get('navigationEndpoint', {}).get('canonicalBaseUrl') or ''
+                        channel = {
+                            'name': title,
+                            'handle': handle or ('@' + re.sub(r'[^\w]', '', title).lower()),
+                            'subs': subs or 'Канал автора',
+                            'avatar': avatar or '',
+                            'desc': desc or f'Официальный канал {title}'
+                        }
+
+                    # Классический формат видео (videoRenderer)
+                    if 'videoRenderer' in obj:
+                        vr = obj['videoRenderer']
+                        vid = vr.get('videoId')
+                        title = ''
+                        if 'title' in vr and 'runs' in vr['title'] and vr['title']['runs']:
+                            title = vr['title']['runs'][0].get('text', '')
+                        author = ''
+                        if 'ownerText' in vr and 'runs' in vr['ownerText'] and vr['ownerText']['runs']:
+                            author = vr['ownerText']['runs'][0].get('text', '')
+                        dur = vr.get('lengthText', {}).get('simpleText') or 'HD'
+                        if vid and title:
+                            results.append({'id': vid, 't': title, 'ch': author or 'YouTube', 'd': dur, 'c': 'video'})
+
+                    # Новый современный формат видео (lockupViewModel)
+                    if 'lockupViewModel' in obj:
+                        lvm = obj['lockupViewModel']
+                        vid = lvm.get('contentId')
+                        if not vid:
+                            m_thumb = re.search(r'vi/([\w-]{11})/', json.dumps(lvm.get('contentImage', {})))
+                            if m_thumb:
+                                vid = m_thumb.group(1)
+                        meta = lvm.get('metadata', {}).get('lockupMetadataViewModel', {})
+                        title = meta.get('title', {}).get('content', '')
+                        author = ''
+                        try:
+                            rows = meta.get('metadata', {}).get('contentMetadataViewModel', {}).get('metadataRows', [])
+                            if rows and rows[0].get('metadataParts'):
+                                author = rows[0]['metadataParts'][0].get('text', {}).get('content', '')
+                        except Exception:
+                            pass
+                        if vid and title and len(vid) == 11:
+                            results.append({'id': vid, 't': title, 'ch': author or 'YouTube', 'd': 'HD', 'c': 'video'})
+
+                    for v in obj.values():
+                        walk(v)
+                elif isinstance(obj, list):
+                    for it in obj:
+                        walk(it)
+
+            walk(data)
+    except Exception as e:
+        print('[server] Direct YouTube search error:', e)
+
+    # Дедупликация роликов прямого поиска
+    seen_ids = set()
+    uniq_results = []
+    for it in results:
+        if it['id'] not in seen_ids:
+            seen_ids.add(it['id'])
+            uniq_results.append(it)
+    results = uniq_results
+
+    # 3. Резервный поиск через Яндекс.Видео (если прямой YouTube заблокирован)
+    if not results:
+        try:
+            url = 'https://yandex.ru/video/touch/search?text=' + urllib.parse.quote('youtube ' + query)
+            req = urllib.request.Request(url, headers={'User-Agent': UA})
+            ctx = ssl._create_unverified_context()
+            r = urllib.request.urlopen(req, context=ctx, timeout=2.0)
+            content = r.read().decode('utf-8', errors='ignore')
+            vids = list(dict.fromkeys(re.findall(r'youtube\.com/(?:watch\?v=|embed/)([\w-]{11})', content)))[:8]
+            if vids:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
+                    results = list(executor.map(get_video_meta, vids))
+        except Exception as e:
+            print('[server] Yandex fallback search error:', e)
+
+    # 4. Резервная база популярных роликов
     if not results:
         for k, vlist in POPULAR_FALLBACKS.items():
             if k in q_lower or q_lower in k:

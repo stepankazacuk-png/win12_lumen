@@ -4945,37 +4945,6 @@ WM.register({
         '</div></body></html>';
     }
 
-    function getSiteCardHtml(u) {
-      let host = hostOf(u);
-      let title = host || 'Веб-сайт';
-      let icon = '🌐';
-      if (host.includes('yandex')) { title = 'Яндекс'; icon = '🔍'; }
-      else if (host.includes('rutube')) { title = 'RuTube'; icon = '📺'; }
-      else if (host.includes('github')) { title = 'GitHub'; icon = '🐙'; }
-      else if (host.includes('vk.com')) { title = 'ВКонтакте'; icon = '💬'; }
-      else if (host.includes('wikipedia')) { title = 'Википедия'; icon = '📚'; }
-
-      return '<!DOCTYPE html><html><head><meta charset="utf-8">' +
-        '<style>' +
-        'body{margin:0;padding:40px 20px;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif;' +
-        'background:radial-gradient(circle at top,#1e293b,#0f172a);color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:90vh;box-sizing:border-box;text-align:center}' +
-        '.badge{font-size:48px;margin-bottom:16px}' +
-        '.title{font-size:24px;font-weight:700;margin-bottom:12px;color:#fff}' +
-        '.desc{font-size:14px;color:#94a3b8;max-width:520px;line-height:1.6;margin-bottom:24px}' +
-        '.card-box{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);padding:24px 30px;border-radius:18px;max-width:540px;width:100%;backdrop-filter:blur(10px)}' +
-        '.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:12px;background:#0284c7;color:#fff;text-decoration:none;font-weight:600;font-size:15px;transition:background .2s}' +
-        '.btn:hover{background:#0369a1}' +
-        '.hint{margin-top:20px;font-size:12.5px;color:#cbd5e1;line-height:1.5;background:rgba(234,179,8,0.12);border:1px solid rgba(234,179,8,0.3);padding:10px 16px;border-radius:10px;text-align:left}' +
-        '</style></head><body>' +
-        '<div class="card-box">' +
-        '<div class="badge">' + icon + '</div>' +
-        '<div class="title">' + esc(title) + '</div>' +
-        '<div class="desc">Сайт <b>' + esc(host) + '</b> защищён от прямого встраивания во фреймы политикой безопасности сайта (X-Frame-Options / CSP).</div>' +
-        '<a href="' + esc(u) + '" target="_blank" class="btn">Открыть ' + esc(title) + ' в новой вкладке ↗</a>' +
-        '<div class="hint">💡 <b>Для открытия прямо внутри окна Люмен:</b><br>Запустите файл <code>start-windows.bat</code> (или <code>server.py</code>). Сервер запустит живой Chromium или прокси, и любые сайты будут открываться прямо в этом окне без ограничений.</div>' +
-        '</div></body></html>';
-    }
-
     function loadSimpleUrl(u) {
       if (!u || u === 'about:blank' || u === 'about:start') {
         st.url = 'about:start';
