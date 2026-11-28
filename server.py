@@ -28,7 +28,66 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import zlib
+import struct
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+# Автоматический DNS-резерв: если локальный DNS роутера даёт сбой (11001),
+# сервер автоматически резолвит адреса через надёжные публичные DNS (8.8.8.8, 77.88.8.8, 1.1.1.1)
+_orig_getaddrinfo = socket.getaddrinfo
+_DNS_CACHE = {}
+
+def _custom_dns_lookup(host, dns_servers=('8.8.8.8', '77.88.8.8', '1.1.1.1')):
+    if not host or re.match(r'^\d+\.\d+\.\d+\.\d+$', host) or ':' in host:
+        return []
+    query = b'\xaa\xbb\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00'
+    for part in host.split('.'):
+        query += struct.pack('!B', len(part)) + part.encode('ascii', errors='ignore')
+    query += b'\x00\x00\x01\x00\x01'
+    
+    for dns_ip in dns_servers:
+        try:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            sock.settimeout(1.2)
+            sock.sendto(query, (dns_ip, 53))
+            data, _ = sock.recvfrom(1024)
+            sock.close()
+            idx = 12
+            while idx < len(data) and data[idx] != 0:
+                idx += 1 + data[idx]
+            idx += 5
+            ips = []
+            while idx + 10 <= len(data):
+                if data[idx] & 0xc0 == 0xc0:
+                    idx += 2
+                else:
+                    while idx < len(data) and data[idx] != 0:
+                        idx += 1 + data[idx]
+                    idx += 1
+                if idx + 10 > len(data): break
+                rtype, rclass, ttl, rdlen = struct.unpack('!HHIH', data[idx:idx+10])
+                idx += 10
+                if rtype == 1 and rdlen == 4 and idx + 4 <= len(data):
+                    ips.append(socket.inet_ntoa(data[idx:idx+4]))
+                idx += rdlen
+            if ips: return ips
+        except Exception:
+            continue
+    return []
+
+def _patched_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+    try:
+        return _orig_getaddrinfo(host, port, family, type, proto, flags)
+    except socket.gaierror:
+        pass
+    if host in _DNS_CACHE:
+        return _orig_getaddrinfo(_DNS_CACHE[host], port, family, type, proto, flags)
+    ips = _custom_dns_lookup(host)
+    if ips:
+        _DNS_CACHE[host] = ips[0]
+        return _orig_getaddrinfo(ips[0], port, family, type, proto, flags)
+    return _orig_getaddrinfo(host, port, family, type, proto, flags)
+
+socket.getaddrinfo = _patched_getaddrinfo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 12000
@@ -386,7 +445,7 @@ KNOWN_CHANNELS = {
         'subs': '2,48 млн подписчиков',
         'videos': '430 видео',
         'avatar': 'https://i.ytimg.com/vi/Xu5kVqk6QNA/hqdefault.jpg',
-        'desc': 'Официальный канал Самый сахар! Сладкие эксперименты, кулинарные челленджи, редкие сладости мира и весёлые обзоры!',
+        'desc': 'Официальный канал «Самый сахар»! Сладкие эксперименты, кулинарные челленджи, гигантские конфеты и редкие сладости со всего мира!',
     },
     'mrbeast': {
         'name': 'MrBeast',
@@ -394,7 +453,15 @@ KNOWN_CHANNELS = {
         'subs': '318 млн подписчиков',
         'videos': '820 видео',
         'avatar': 'https://i.ytimg.com/vi/YwGiP6f-ei8/hqdefault.jpg',
-        'desc': 'Официальный русскоязычный дубляж! Самые масштабные челленджи и эксперименты в мире.',
+        'desc': 'Официальный русскоязычный дубляж! Самые масштабные челленджи, выживания и невероятные эксперименты.',
+    },
+    'мистер бист': {
+        'name': 'MrBeast',
+        'handle': '@MrBeast',
+        'subs': '318 млн подписчиков',
+        'videos': '820 видео',
+        'avatar': 'https://i.ytimg.com/vi/YwGiP6f-ei8/hqdefault.jpg',
+        'desc': 'Официальный русскоязычный дубляж! Самые масштабные челленджи, выживания и невероятные эксперименты.',
     },
     'а4': {
         'name': 'А4',
@@ -402,7 +469,15 @@ KNOWN_CHANNELS = {
         'subs': '58 млн подписчиков',
         'videos': '1,2 тыс. видео',
         'avatar': 'https://i.ytimg.com/vi/pIZlew_5c4g/hqdefault.jpg',
-        'desc': 'Официальный канал Влада А4! Челленджи, крутые ролики и пранки каждый день.',
+        'desc': 'Официальный канал Влада А4! Новые масштабные челленджи, 24 часа, побеги и весёлые пранки.',
+    },
+    'влад бумага': {
+        'name': 'А4',
+        'handle': '@a4omg',
+        'subs': '58 млн подписчиков',
+        'videos': '1,2 тыс. видео',
+        'avatar': 'https://i.ytimg.com/vi/pIZlew_5c4g/hqdefault.jpg',
+        'desc': 'Официальный канал Влада А4! Новые масштабные челленджи, 24 часа, побеги и весёлые пранки.',
     },
     'куплинов': {
         'name': 'Kuplinov ► Play',
@@ -410,7 +485,183 @@ KNOWN_CHANNELS = {
         'subs': '16,2 млн подписчиков',
         'videos': '7,8 тыс. видео',
         'avatar': 'https://i.ytimg.com/vi/8X2kIfS6fb8/hqdefault.jpg',
-        'desc': 'Канал Kuplinov ► Play. Прохождение самых захватывающих игр, хорроры и море позитива.',
+        'desc': 'Канал Kuplinov ► Play. Прохождение самых захватывающих игр, новинки, хорроры, инди и море позитива.',
+    },
+    'компот': {
+        'name': 'Компот',
+        'handle': '@kompot',
+        'subs': '14,8 млн подписчиков',
+        'videos': '3,5 тыс. видео',
+        'avatar': 'https://i.ytimg.com/vi/aGVRTnZ7Ll8/hqdefault.jpg',
+        'desc': 'Официальный канал Компота! Захватывающие приключения в Майнкрафт, деревня жителей, тайны и выживания.',
+    },
+    'поззи': {
+        'name': 'Поззи (Pozzi)',
+        'handle': '@PozziGaming',
+        'subs': '14,2 млн подписчиков',
+        'videos': '3,1 тыс. видео',
+        'avatar': 'https://i.ytimg.com/vi/UDVtMYqUAyw/hqdefault.jpg',
+        'desc': 'Канал Поззи! Весёлый гейминг, Roblox, хорроры, челленджи и смешные прохождения каждый день!',
+    },
+    'брайн мапс': {
+        'name': 'TheBrianMaps',
+        'handle': '@TheBrianMaps',
+        'subs': '17,5 млн подписчиков',
+        'videos': '920 видео',
+        'avatar': 'https://i.ytimg.com/vi/trIMQFGfECI/hqdefault.jpg',
+        'desc': 'Канал Максима Тарасенко (TheBrianMaps)! Скетчи, пародии, кинематографичные блоги и весёлые ролики.',
+    },
+    'thebrianmaps': {
+        'name': 'TheBrianMaps',
+        'handle': '@TheBrianMaps',
+        'subs': '17,5 млн подписчиков',
+        'videos': '920 видео',
+        'avatar': 'https://i.ytimg.com/vi/trIMQFGfECI/hqdefault.jpg',
+        'desc': 'Канал Максима Тарасенко (TheBrianMaps)! Скетчи, пародии, кинематографичные блоги и весёлые ролики.',
+    },
+    'глент': {
+        'name': 'ГЛЕНТ',
+        'handle': '@vladglent',
+        'subs': '22,4 млн подписчиков',
+        'videos': '890 видео',
+        'avatar': 'https://i.ytimg.com/vi/pIZlew_5c4g/hqdefault.jpg',
+        'desc': 'Канал Влада Глента! Экстремальные челленджи, выживания, пранки и крутые видео каждый день!',
+    },
+    'евгенбро': {
+        'name': 'ЕвгенБро',
+        'handle': '@EvgenBro',
+        'subs': '10,9 млн подписчиков',
+        'videos': '2,8 тыс. видео',
+        'avatar': 'https://i.ytimg.com/vi/ftablN9Lh5o/hqdefault.jpg',
+        'desc': 'Канал ЕвгенБро! Лучшие Майнкрафт сериалы, троллинг нубика, ловушки и интересные моды.',
+    },
+    'дима масленников': {
+        'name': 'Дима Масленников',
+        'handle': '@dima_maslen',
+        'subs': '17,8 млн подписчиков',
+        'videos': '650 видео',
+        'avatar': 'https://i.ytimg.com/vi/UDVtMYqUAyw/hqdefault.jpg',
+        'desc': 'Официальный канал Димы Масленникова! GhostBuster, проверки лайфхаков, прятки и экстремальные выживания.',
+    },
+    'фиксай': {
+        'name': 'FixEye',
+        'handle': '@FixEye',
+        'subs': '10,2 млн подписчиков',
+        'videos': '1,9 тыс. видео',
+        'avatar': 'https://i.ytimg.com/vi/C6fzjgno8pU/hqdefault.jpg',
+        'desc': 'Официальный канал Фиксая! Майнкрафт с модами, выживание, челленджи и анимации с друзьями.',
+    },
+    'fixeye': {
+        'name': 'FixEye',
+        'handle': '@FixEye',
+        'subs': '10,2 млн подписчиков',
+        'videos': '1,9 тыс. видео',
+        'avatar': 'https://i.ytimg.com/vi/C6fzjgno8pU/hqdefault.jpg',
+        'desc': 'Официальный канал Фиксая! Майнкрафт с модами, выживание, челленджи и анимации с друзьями.',
+    },
+    'эдисон': {
+        'name': 'EdisonPts',
+        'handle': '@EdisonPts',
+        'subs': '15,4 млн подписчиков',
+        'videos': '4,6 тыс. видео',
+        'avatar': 'https://i.ytimg.com/vi/Gef9o4MQ5c4/hqdefault.jpg',
+        'desc': 'Канал Эдисона! Крутые Майнкрафт челленджи, выживания с друзьями, троллинг и приключения каждый день!',
+    },
+    'edisonpts': {
+        'name': 'EdisonPts',
+        'handle': '@EdisonPts',
+        'subs': '15,4 млн подписчиков',
+        'videos': '4,6 тыс. видео',
+        'avatar': 'https://i.ytimg.com/vi/Gef9o4MQ5c4/hqdefault.jpg',
+        'desc': 'Канал Эдисона! Крутые Майнкрафт челленджи, выживания с друзьями, троллинг и приключения каждый день!',
+    },
+    'мармок': {
+        'name': 'Marmok',
+        'handle': '@MrMarmok',
+        'subs': '19,1 млн подписчиков',
+        'videos': '410 видео',
+        'avatar': 'https://i.ytimg.com/vi/8X2kIfS6fb8/hqdefault.jpg',
+        'desc': 'Канал Мармока! Баги, приколы, фейлы в самых популярных играх и море юмора.',
+    },
+    'marmok': {
+        'name': 'Marmok',
+        'handle': '@MrMarmok',
+        'subs': '19,1 млн подписчиков',
+        'videos': '410 видео',
+        'avatar': 'https://i.ytimg.com/vi/8X2kIfS6fb8/hqdefault.jpg',
+        'desc': 'Канал Мармока! Баги, приколы, фейлы в самых популярных играх и море юмора.',
+    },
+    'вилсаком': {
+        'name': 'Wylsacom',
+        'handle': '@Wylsacom',
+        'subs': '11,3 млн подписчиков',
+        'videos': '3,8 тыс. видео',
+        'avatar': 'https://i.ytimg.com/vi/8X2kIfS6fb8/hqdefault.jpg',
+        'desc': 'Главный русскоязычный канал о гаджетах, технологиях, смартфонах, авто и новинках Apple.',
+    },
+    'wylsacom': {
+        'name': 'Wylsacom',
+        'handle': '@Wylsacom',
+        'subs': '11,3 млн подписчиков',
+        'videos': '3,8 тыс. видео',
+        'avatar': 'https://i.ytimg.com/vi/8X2kIfS6fb8/hqdefault.jpg',
+        'desc': 'Главный русскоязычный канал о гаджетах, технологиях, смартфонах, авто и новинках Apple.',
+    },
+    'бустер': {
+        'name': 'Buster',
+        'handle': '@Buster',
+        'subs': '4,1 млн подписчиков',
+        'videos': '380 видео',
+        'avatar': 'https://i.ytimg.com/vi/w-YYftX_7Fg/hqdefault.jpg',
+        'desc': 'Канал Славы Бустера! Челленджи, стримы, коллаборации с блогерами и яркие шоу.',
+    },
+    'exileshow': {
+        'name': 'ExileShow',
+        'handle': '@ExileShow',
+        'subs': '4,8 млн подписчиков',
+        'videos': '290 видео',
+        'avatar': 'https://i.ytimg.com/vi/bfOdbzR55ys/hqdefault.jpg',
+        'desc': 'Канал Ильи Эксайла! Масштабные челленджи, экстремальные шоу, проверки лайфхаков и прятки.',
+    },
+    'эксайл': {
+        'name': 'ExileShow',
+        'handle': '@ExileShow',
+        'subs': '4,8 млн подписчиков',
+        'videos': '290 видео',
+        'avatar': 'https://i.ytimg.com/vi/bfOdbzR55ys/hqdefault.jpg',
+        'desc': 'Канал Ильи Эксайла! Масштабные челленджи, экстремальные шоу, проверки лайфхаков и прятки.',
+    },
+    'мамикс': {
+        'name': "It's Mamix",
+        'handle': '@ItsMamix',
+        'subs': '15,2 млн подписчиков',
+        'videos': '460 видео',
+        'avatar': 'https://i.ytimg.com/vi/O4N4bYrXxuc/hqdefault.jpg',
+        'desc': 'Канал Мамикса! Безумные научные эксперименты, 10,000 литров колы, гигантские механизмы и опыты.',
+    },
+    'хайман': {
+        'name': 'HiMan',
+        'handle': '@HiMan',
+        'subs': '18,5 млн подписчиков',
+        'videos': '520 видео',
+        'avatar': 'https://i.ytimg.com/vi/pzYPYhz-_8E/hqdefault.jpg',
+        'desc': 'Канал Андрея Хаймана! 24 часа выживания, масштабные челленджи и безумные эксперименты.',
+    },
+    'сливки шоу': {
+        'name': 'SlivkiShow',
+        'handle': '@SlivkiShow',
+        'subs': '20,4 млн подписчиков',
+        'videos': '390 видео',
+        'avatar': 'https://i.ytimg.com/vi/8JL9wRV-PxE/hqdefault.jpg',
+        'desc': 'Канал SlivkiShow! Познавательные лайфхаки, опыты, кот Куки и увлекательные эксперименты.',
+    },
+    'робзи': {
+        'name': 'Robzi',
+        'handle': '@Robzi',
+        'subs': '4,2 млн подписчиков',
+        'videos': '2,4 тыс. видео',
+        'avatar': 'https://i.ytimg.com/vi/ftablN9Lh5o/hqdefault.jpg',
+        'desc': 'Канал Робзи! Забавные прохождения Roblox, мини-игры, обзоры симуляторов и весёлый геймплей.',
     }
 }
 
@@ -515,27 +766,48 @@ def search_youtube_videos(query):
         _YT_SEARCH_CACHE[q_lower] = res
         return res
 
-    # 2. Настоящий поиск YouTube (парсинг ytInitialData для videoRenderer и lockupViewModel)
+    # 2. Быстрый и надёжный параллельный поиск:
+    # Запускаем поиск через Яндекс.Видео (работает за ~1 сек) и прямой поиск YouTube параллельно
     results = []
-    try:
-        url = 'https://www.youtube.com/results?search_query=' + urllib.parse.quote(query)
-        req = urllib.request.Request(url, headers={
-            'User-Agent': UA,
-            'Accept-Language': 'ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7'
-        })
-        ctx = ssl._create_unverified_context()
-        r = urllib.request.urlopen(req, context=ctx, timeout=3.5)
-        content = r.read().decode('utf-8', errors='ignore')
 
-        m_data = re.search(r'ytInitialData\s*=\s*({.+?});</script>', content)
-        if m_data:
+    def search_via_yandex():
+        try:
+            url = 'https://yandex.ru/video/touch/search?text=' + urllib.parse.quote('youtube ' + query)
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.5 Mobile/15E148 Safari/604.1'})
+            ctx = ssl._create_unverified_context()
+            r = urllib.request.urlopen(req, context=ctx, timeout=2.2)
+            content = r.read().decode('utf-8', errors='ignore')
+            vids = list(dict.fromkeys(re.findall(r'youtube\.com/(?:watch\?v=|embed/)([\w-]{11})', content)))[:10]
+            if not vids:
+                return []
+            with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+                items = list(ex.map(get_video_meta, vids))
+            return [it for it in items if it]
+        except Exception as e:
+            print('[server] Yandex video search error:', e)
+            return []
+
+    def search_via_youtube():
+        try:
+            url = 'https://www.youtube.com/results?search_query=' + urllib.parse.quote(query)
+            req = urllib.request.Request(url, headers={
+                'User-Agent': UA,
+                'Accept-Language': 'ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7'
+            })
+            ctx = ssl._create_unverified_context()
+            r = urllib.request.urlopen(req, context=ctx, timeout=1.8)
+            content = r.read().decode('utf-8', errors='ignore')
+            m_data = re.search(r'ytInitialData\s*=\s*({.+?});</script>', content)
+            if not m_data:
+                return [], None
             data = json.loads(m_data.group(1))
+            yt_res = []
+            yt_chan = None
 
             def walk(obj):
-                nonlocal channel
+                nonlocal yt_chan
                 if isinstance(obj, dict):
-                    # Карточка канала блогера
-                    if not channel and 'channelRenderer' in obj:
+                    if not yt_chan and 'channelRenderer' in obj:
                         cr = obj['channelRenderer']
                         title = cr.get('title', {}).get('simpleText') or ''
                         subs = cr.get('subscriberCountText', {}).get('simpleText') or ''
@@ -548,29 +820,21 @@ def search_youtube_videos(query):
                         if 'descriptionSnippet' in cr and 'runs' in cr['descriptionSnippet']:
                             desc = ''.join(x.get('text', '') for x in cr['descriptionSnippet']['runs'])
                         handle = cr.get('navigationEndpoint', {}).get('canonicalBaseUrl') or ''
-                        channel = {
+                        yt_chan = {
                             'name': title,
                             'handle': handle or ('@' + re.sub(r'[^\w]', '', title).lower()),
                             'subs': subs or 'Канал автора',
                             'avatar': avatar or '',
                             'desc': desc or f'Официальный канал {title}'
                         }
-
-                    # Классический формат видео (videoRenderer)
                     if 'videoRenderer' in obj:
                         vr = obj['videoRenderer']
                         vid = vr.get('videoId')
-                        title = ''
-                        if 'title' in vr and 'runs' in vr['title'] and vr['title']['runs']:
-                            title = vr['title']['runs'][0].get('text', '')
-                        author = ''
-                        if 'ownerText' in vr and 'runs' in vr['ownerText'] and vr['ownerText']['runs']:
-                            author = vr['ownerText']['runs'][0].get('text', '')
+                        title = vr.get('title', {}).get('runs', [{}])[0].get('text', '')
+                        author = vr.get('ownerText', {}).get('runs', [{}])[0].get('text', '')
                         dur = vr.get('lengthText', {}).get('simpleText') or 'HD'
                         if vid and title:
-                            results.append({'id': vid, 't': title, 'ch': author or 'YouTube', 'd': dur, 'c': 'video'})
-
-                    # Новый современный формат видео (lockupViewModel)
+                            yt_res.append({'id': vid, 't': title, 'ch': author or 'YouTube', 'd': dur, 'c': 'video'})
                     if 'lockupViewModel' in obj:
                         lvm = obj['lockupViewModel']
                         vid = lvm.get('contentId')
@@ -588,8 +852,7 @@ def search_youtube_videos(query):
                         except Exception:
                             pass
                         if vid and title and len(vid) == 11:
-                            results.append({'id': vid, 't': title, 'ch': author or 'YouTube', 'd': 'HD', 'c': 'video'})
-
+                            yt_res.append({'id': vid, 't': title, 'ch': author or 'YouTube', 'd': 'HD', 'c': 'video'})
                     for v in obj.values():
                         walk(v)
                 elif isinstance(obj, list):
@@ -597,10 +860,45 @@ def search_youtube_videos(query):
                         walk(it)
 
             walk(data)
-    except Exception as e:
-        print('[server] Direct YouTube search error:', e)
+            return yt_res, yt_chan
+        except Exception:
+            return [], None
 
-    # Дедупликация роликов прямого поиска
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+        f_yandex = executor.submit(search_via_yandex)
+        f_yt = executor.submit(search_via_youtube)
+
+        done, not_done = concurrent.futures.wait([f_yandex, f_yt], timeout=3.0, return_when=concurrent.futures.FIRST_COMPLETED)
+        for fut in done:
+            if fut == f_yt:
+                yt_items, yt_chan = fut.result()
+                if yt_items:
+                    results = yt_items
+                    if yt_chan and not channel:
+                        channel = yt_chan
+                    break
+            elif fut == f_yandex:
+                yx_items = fut.result()
+                if yx_items:
+                    results = yx_items
+                    break
+
+        if not results:
+            for fut in not_done:
+                try:
+                    res_val = fut.result(timeout=1.5)
+                    if isinstance(res_val, tuple):
+                        yt_items, yt_chan = res_val
+                        if yt_items:
+                            results = yt_items
+                            if yt_chan and not channel:
+                                channel = yt_chan
+                    elif isinstance(res_val, list) and res_val:
+                        results = res_val
+                except Exception:
+                    pass
+
+    # Дедупликация роликов
     seen_ids = set()
     uniq_results = []
     for it in results:
@@ -609,22 +907,7 @@ def search_youtube_videos(query):
             uniq_results.append(it)
     results = uniq_results
 
-    # 3. Резервный поиск через Яндекс.Видео (если прямой YouTube заблокирован)
-    if not results:
-        try:
-            url = 'https://yandex.ru/video/touch/search?text=' + urllib.parse.quote('youtube ' + query)
-            req = urllib.request.Request(url, headers={'User-Agent': UA})
-            ctx = ssl._create_unverified_context()
-            r = urllib.request.urlopen(req, context=ctx, timeout=2.0)
-            content = r.read().decode('utf-8', errors='ignore')
-            vids = list(dict.fromkeys(re.findall(r'youtube\.com/(?:watch\?v=|embed/)([\w-]{11})', content)))[:8]
-            if vids:
-                with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
-                    results = list(executor.map(get_video_meta, vids))
-        except Exception as e:
-            print('[server] Yandex fallback search error:', e)
-
-    # 4. Резервная база популярных роликов
+    # Резервная база популярных роликов
     if not results:
         for k, vlist in POPULAR_FALLBACKS.items():
             if k in q_lower or q_lower in k:
@@ -634,14 +917,18 @@ def search_youtube_videos(query):
     if not channel and results:
         top_author = results[0]['ch']
         if top_author and top_author != 'YouTube':
-            channel = {
-                'name': top_author,
-                'handle': '@' + re.sub(r'[^\w]', '', top_author).lower(),
-                'subs': 'Канал автора',
-                'videos': f'{len(results)}+ видео',
-                'avatar': f'https://i.ytimg.com/vi/{results[0]["id"]}/hqdefault.jpg',
-                'desc': f'Официальные видеоролики от автора {top_author}'
-            }
+            matched = get_known_channel(top_author)
+            if matched:
+                channel = matched
+            else:
+                channel = {
+                    'name': top_author,
+                    'handle': '@' + re.sub(r'[^\w]', '', top_author).lower(),
+                    'subs': 'Официальный канал',
+                    'videos': f'{len(results)}+ видео',
+                    'avatar': f'https://i.ytimg.com/vi/{results[0]["id"]}/hqdefault.jpg',
+                    'desc': f'Официальные видеоролики от автора {top_author}'
+                }
 
     res = {'channel': channel, 'videos': results}
     if results:
@@ -822,14 +1109,17 @@ class Handler(SimpleHTTPRequestHandler):
             'proxy': True,
         }
         body = json.dumps(data, ensure_ascii=False).encode('utf-8')
-        self.send_response(200)
-        self.send_header('Content-Type', 'application/json; charset=utf-8')
-        self.send_header('Content-Length', str(len(body)))
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Private-Network', 'true')
-        self.send_header('Cache-Control', 'no-store')
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Access-Control-Allow-Private-Network', 'true')
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            pass
 
     def youtube_search(self):
         """Поиск видео на YouTube: возвращает JSON-список роликов."""
@@ -838,14 +1128,17 @@ class Handler(SimpleHTTPRequestHandler):
         query = (params.get('q') or [''])[0]
         results = search_youtube_videos(query)
         body = json.dumps(results, ensure_ascii=False).encode('utf-8')
-        self.send_response(200)
-        self.send_header('Content-Type', 'application/json; charset=utf-8')
-        self.send_header('Content-Length', str(len(body)))
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Private-Network', 'true')
-        self.send_header('Cache-Control', 'no-store')
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Access-Control-Allow-Private-Network', 'true')
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            pass
 
     def youtube_suggest(self):
         """Возвращает поисковые подсказки в формате JSON для автодополнения."""
@@ -872,14 +1165,17 @@ class Handler(SimpleHTTPRequestHandler):
                 except Exception:
                     results = []
         body = json.dumps(results[:8], ensure_ascii=False).encode('utf-8')
-        self.send_response(200)
-        self.send_header('Content-Type', 'application/json; charset=utf-8')
-        self.send_header('Content-Length', str(len(body)))
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Private-Network', 'true')
-        self.send_header('Cache-Control', 'no-store')
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Access-Control-Allow-Private-Network', 'true')
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(body)
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            pass
 
     def youtube(self):
         """Встроенный портал YouTube: поиск, просмотр и популярные ролики без автовоспроизведения."""
