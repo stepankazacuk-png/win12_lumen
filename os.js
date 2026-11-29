@@ -4966,8 +4966,11 @@ WM.register({
       const baseOrigin = SERVER_INFO.origin || '';
       let targetSrc = u;
       const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i);
+      const ytChannelMatch = u.match(/youtube\.com\/(?:@|c\/|channel\/)([\wа-яё-]+)/i);
       if (ytMatch) {
         targetSrc = SERVER_INFO.ok ? (baseOrigin + '/youtube.html?v=' + ytMatch[1]) : ('youtube.html?v=' + ytMatch[1]);
+      } else if (ytChannelMatch) {
+        targetSrc = SERVER_INFO.ok ? (baseOrigin + '/youtube.html?c=' + encodeURIComponent(ytChannelMatch[1])) : ('youtube.html?c=' + encodeURIComponent(ytChannelMatch[1]));
       } else if (/^https?:\/\/(?:www\.|m\.)?youtube\.com(?:\/.*)?$/i.test(u)) {
         let qMatch = u.match(/[?&]search_query=([^&#]+)/) || u.match(/[?&]q=([^&#]+)/);
         let qParam = qMatch ? ('?q=' + qMatch[1]) : '';

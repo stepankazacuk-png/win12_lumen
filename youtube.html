@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer-when-downgrade">
+<meta name="referrer" content="no-referrer">
 <title>YouTube — Люмен</title>
 <style>
   :root {
@@ -87,10 +87,12 @@
   .player-meta{padding:16px 20px;background:#181818;display:flex;flex-direction:column;gap:12px}
   .current-title{font-size:17px;font-weight:700;color:#fff;line-height:1.4}
   .player-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-  .player-author-row{display:flex;align-items:center;gap:12px}
-  .player-avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff}
+  .player-author-row{display:flex;align-items:center;gap:12px;cursor:pointer}
+  .player-avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;overflow:hidden}
+  .player-avatar img{width:100%;height:100%;object-fit:cover}
   .player-author-info{display:flex;flex-direction:column}
-  .player-author-name{font-size:14px;font-weight:600;color:#fff}
+  .player-author-name{font-size:14px;font-weight:600;color:#fff;display:flex;align-items:center;gap:5px}
+  .player-author-name:hover{color:#38bdf8}
   .player-author-subs{font-size:12px;color:var(--txt-sub)}
   .player-actions{display:flex;align-items:center;gap:8px}
   .action-btn{background:#272727;color:#fff;border:none;padding:8px 14px;border-radius:18px;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:6px;text-decoration:none;transition:background .2s}
@@ -98,13 +100,15 @@
   .action-btn.close-btn{background:rgba(255,255,255,0.1);color:#aaa}
   .action-btn.close-btn:hover{background:#dc2626;color:#fff}
 
-  /* Карточка канала блогера */
+  /* Карточка канала блогера в поиске */
   .channel-card{
     background:#161616;border:1px solid #2d2d2d;border-radius:16px;
     padding:20px;margin-bottom:24px;
     display:flex;align-items:center;gap:24px;flex-wrap:wrap;
     box-shadow:0 4px 18px rgba(0,0,0,0.4);
+    cursor:pointer;transition:border-color .2s,background .2s;
   }
+  .channel-card:hover{border-color:#444;background:#1a1a1a}
   .channel-avatar-wrap{flex-shrink:0}
   .channel-avatar{
     width:84px;height:84px;border-radius:50%;
@@ -112,14 +116,19 @@
     display:flex;align-items:center;justify-content:center;
     font-size:26px;font-weight:700;color:#fff;
     box-shadow:0 4px 12px rgba(0,0,0,0.5);
+    overflow:hidden;
   }
+  .channel-avatar img{width:100%;height:100%;object-fit:cover}
   .channel-details{flex:1;min-width:240px;display:flex;flex-direction:column;gap:5px}
   .channel-name-row{display:flex;align-items:center;gap:8px}
   .channel-name{font-size:20px;font-weight:700;color:#fff}
+  .channel-name:hover{color:#38bdf8}
   .verified-icon{width:16px;height:16px;fill:#aaa}
   .channel-meta{font-size:13px;color:var(--txt-sub)}
   .channel-desc{font-size:13px;color:var(--txt-dim);line-height:1.4;margin-top:4px}
-  .channel-action{flex-shrink:0}
+  .channel-action{display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .visit-btn{background:#272727;color:#fff;border:1px solid #444;padding:8px 16px;border-radius:24px;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s}
+  .visit-btn:hover{background:#383838}
   .sub-btn{
     background:#fff;color:#000;border:none;padding:9px 18px;border-radius:24px;
     font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .2s;
@@ -175,6 +184,7 @@
     text-shadow:0 1px 3px rgba(0,0,0,0.8);
   }
   .shorts-card-author{font-size:11.5px;color:#ccc;display:flex;align-items:center;gap:4px}
+  .shorts-card-author:hover{color:#fff;text-decoration:underline}
   .shorts-card-views{font-size:11.5px;color:#aaa;font-weight:500}
 
   /* Модальный плеер Shorts */
@@ -199,7 +209,7 @@
     padding:20px 16px 16px;color:#fff;z-index:5;pointer-events:none;
   }
   .shorts-overlay-bottom *{pointer-events:auto}
-  .shorts-channel-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .shorts-channel-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;cursor:pointer}
   .shorts-avatar{
     width:32px;height:32px;border-radius:50%;background:#ff0000;
     display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;
@@ -207,6 +217,7 @@
   }
   .shorts-avatar img{width:100%;height:100%;object-fit:cover}
   .shorts-author-name{font-size:14px;font-weight:600}
+  .shorts-author-name:hover{color:#38bdf8}
   .shorts-sub-btn{padding:5px 12px !important;font-size:12px !important}
   .shorts-video-title{font-size:14px;font-weight:500;line-height:1.4;margin-bottom:6px}
   .shorts-sound-track{font-size:12px;color:#aaa;display:flex;align-items:center;gap:6px}
@@ -233,21 +244,110 @@
   /* Сетка видео */
   .section-title{font-size:19px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:22px}
-  .card{background:#181818;border-radius:14px;overflow:hidden;cursor:pointer;border:1px solid #262626;transition:transform .18s,border-color .18s,box-shadow .18s;display:flex;flex-direction:column}
+  .card{background:#181818;border-radius:14px;overflow:hidden;border:1px solid #262626;transition:transform .18s,border-color .18s,box-shadow .18s;display:flex;flex-direction:column}
   .card:hover{transform:translateY(-4px);border-color:#555;box-shadow:0 12px 28px rgba(0,0,0,0.6)}
-  .card-thumb{position:relative;width:100%;padding-top:56.25%;background:#000}
+  .card-thumb{position:relative;width:100%;padding-top:56.25%;background:#000;cursor:pointer}
   .card-thumb img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
   .duration{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.85);color:#fff;font-size:11.5px;font-weight:600;padding:2px 6px;border-radius:4px}
   .card-footer{padding:14px 12px;display:flex;gap:12px;flex:1}
-  .card-avatar{width:36px;height:36px;border-radius:50%;background:#ff0000;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff}
+  .card-avatar{width:36px;height:36px;border-radius:50%;background:#ff0000;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;cursor:pointer;overflow:hidden}
+  .card-avatar img{width:100%;height:100%;object-fit:cover}
   .card-body{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
-  .card-title{font-size:14px;font-weight:600;line-height:1.35;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .card-channel{font-size:12.5px;color:#aaa;display:flex;align-items:center;gap:4px}
+  .card-title{font-size:14px;font-weight:600;line-height:1.35;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+  .card-title:hover{color:#38bdf8}
+  .card-channel{font-size:12.5px;color:#aaa;display:flex;align-items:center;gap:4px;cursor:pointer;width:fit-content}
+  .card-channel:hover{color:#fff;text-decoration:underline}
   .card-meta{font-size:11.5px;color:#888}
   
   .loading-msg{grid-column:1/-1;text-align:center;padding:40px 20px;color:#aaa;font-size:15px;line-height:1.6}
-  .spinner{width:36px;height:36px;border:3px solid #333;border-top-color:#ff0000;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px}
-  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ----------------- СТРАНИЦА КАНАЛА (Channel Page) ----------------- */
+  #channelPageContainer{
+    display:flex;flex-direction:column;gap:20px;margin-bottom:30px;
+  }
+  .channel-back-bar{
+    display:flex;align-items:center;margin-bottom:4px;
+  }
+  .channel-back-btn{
+    background:#222;color:#f1f1f1;border:1px solid #333;
+    padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;
+    cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+    transition:background .2s,border-color .2s;
+  }
+  .channel-back-btn:hover{background:#333;border-color:#555}
+  
+  .channel-banner{
+    width:100%;height:160px;border-radius:18px;overflow:hidden;position:relative;
+    background:linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #4338ca 70%, #6366f1 100%);
+    box-shadow:0 8px 24px rgba(0,0,0,0.5);border:1px solid #333;
+  }
+  .channel-banner-art{
+    position:absolute;top:0;left:0;right:0;bottom:0;
+    background:radial-gradient(circle at 80% 20%, rgba(255,255,255,0.15) 0%, transparent 60%);
+  }
+  .channel-header-profile{
+    display:flex;align-items:center;gap:24px;padding:0 10px;margin-top:-30px;position:relative;z-index:2;
+    flex-wrap:wrap;
+  }
+  .channel-big-avatar{
+    width:100px;height:100px;border-radius:50%;border:4px solid #0f0f0f;
+    box-shadow:0 6px 20px rgba(0,0,0,0.7);background:#ff0000;
+    display:flex;align-items:center;justify-content:center;
+    font-size:36px;font-weight:800;color:#fff;overflow:hidden;flex-shrink:0;
+  }
+  .channel-big-avatar img{width:100%;height:100%;object-fit:cover}
+  .channel-profile-info{flex:1;min-width:240px;display:flex;flex-direction:column;gap:4px}
+  .channel-profile-name-row{display:flex;align-items:center;gap:10px}
+  .channel-profile-name{font-size:24px;font-weight:800;color:#fff}
+  .channel-profile-meta{font-size:13.5px;color:var(--txt-sub)}
+  .channel-profile-desc{font-size:13.5px;color:var(--txt-dim);line-height:1.4;max-width:800px;margin-top:2px}
+  .channel-profile-action{flex-shrink:0}
+  
+  /* Вкладки на странице канала */
+  .channel-tabs-bar{
+    display:flex;gap:12px;border-bottom:1px solid #282828;padding-bottom:10px;margin-top:10px;
+    overflow-x:auto;scrollbar-width:none;
+  }
+  .channel-tab-btn{
+    background:transparent;border:none;color:#aaa;font-size:14px;font-weight:600;
+    padding:8px 16px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:all .15s;
+    position:relative;
+  }
+  .channel-tab-btn:hover{color:#fff}
+  .channel-tab-btn.active{color:#fff;background:rgba(255,255,255,0.1)}
+  .channel-tab-btn.active::after{
+    content:'';position:absolute;bottom:-11px;left:0;right:0;height:3px;background:#fff;border-radius:2px;
+  }
+  
+  .channel-featured-card{
+    background:#181818;border:1px solid #2b2b2b;border-radius:14px;padding:16px;margin-bottom:24px;
+    display:flex;gap:20px;align-items:center;flex-wrap:wrap;cursor:pointer;
+    transition:background .2s,border-color .2s;
+  }
+  .channel-featured-card:hover{background:#202020;border-color:#444}
+  .channel-featured-thumb{
+    width:320px;max-width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;
+    position:relative;flex-shrink:0;background:#000;
+  }
+  .channel-featured-thumb img{width:100%;height:100%;object-fit:cover}
+  .channel-featured-info{flex:1;min-width:240px;display:flex;flex-direction:column;gap:8px}
+  .channel-featured-badge{
+    background:#ff0000;color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;width:fit-content;
+  }
+  .channel-featured-title{font-size:17px;font-weight:700;color:#fff;line-height:1.4}
+  .channel-featured-meta{font-size:13px;color:#aaa}
+  .channel-featured-desc{font-size:13px;color:#777;line-height:1.4}
+  
+  .channel-about-box{
+    background:#161616;border:1px solid #282828;border-radius:14px;padding:24px;
+    display:flex;flex-direction:column;gap:14px;max-width:800px;
+  }
+  .channel-about-box h3{font-size:17px;font-weight:700;color:#fff}
+  .channel-about-desc{font-size:14px;color:#ccc;line-height:1.6;white-space:pre-line}
+  .channel-about-stats{
+    display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid #282828;
+    font-size:13.5px;color:#aaa;
+  }
 </style>
 </head>
 <body>
@@ -260,7 +360,7 @@
 
     <div class="search-wrap">
       <form class="search-box" id="searchForm" onsubmit="event.preventDefault();submitSearch();">
-        <input type="text" id="searchInput" placeholder="Поиск на YouTube, игры, майнкрафт, блогеры, музыка..." autocomplete="off">
+        <input type="text" id="searchInput" placeholder="Поиск авторов, каналов, видео, игр, майнкрафт..." autocomplete="off">
         <button type="button" class="clear-btn" id="clearBtn" onclick="clearSearch()">✕</button>
         <button type="submit" class="submit-btn" title="Найти">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -282,18 +382,18 @@
       <div class="player-box">
         <iframe id="mainPlayer" src=""
                 allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-                referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                referrerpolicy="no-referrer" allowfullscreen></iframe>
       </div>
       <div class="player-meta">
         <div class="current-title" id="playerTitle">Название видео</div>
         <div class="player-toolbar">
-          <div class="player-author-row">
+          <div class="player-author-row" id="playerAuthorRow" onclick="onPlayerAuthorClick()">
             <div class="player-avatar" id="playerAvatar">YT</div>
             <div class="player-author-info">
-              <span class="player-author-name" id="playerAuthor">Канал автора</span>
+              <span class="player-author-name" id="playerAuthor">Канал автора <svg class="verified-icon" viewBox="0 0 24 24" width="14" height="14"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></span>
               <span class="player-author-subs" id="playerSubs">Подтверждённый блогер</span>
             </div>
-            <button class="sub-btn" id="playerSubBtn" onclick="toggleSub(this)">Подписаться</button>
+            <button class="sub-btn" id="playerSubBtn" onclick="event.stopPropagation();toggleSub(this)">Подписаться</button>
           </div>
           <div class="player-actions">
             <button class="action-btn" onclick="likeVideo(this)">👍 <span id="likeCount">42 тыс.</span></button>
@@ -304,36 +404,122 @@
       </div>
     </div>
 
-    <!-- Категории (чипсы) -->
-    <div class="chips">
-      <button class="chip active" data-cat="all" onclick="filterCat('all')">Все</button>
-      <button class="chip shorts-chip" data-cat="shorts" onclick="filterCat('shorts')">⚡ Shorts</button>
-      <button class="chip" data-cat="trends" onclick="filterCat('trends')">🔥 В тренде</button>
-      <button class="chip" data-cat="games" onclick="filterCat('games')">🎮 Игры & Майнкрафт</button>
-      <button class="chip" data-cat="bloggers" onclick="filterCat('bloggers')">🌟 Блогеры</button>
-      <button class="chip" data-cat="music" onclick="filterCat('music')">🎵 Музыка</button>
-      <button class="chip" data-cat="sahar" onclick="filterCat('sahar')">🍬 Самый Сахар</button>
-      <button class="chip" data-cat="challenges" onclick="filterCat('challenges')">🏆 Челленджи</button>
-      <button class="chip" data-cat="relax" onclick="filterCat('relax')">🌿 Релакс 4K</button>
-    </div>
-
-    <!-- Карточка канала блогера (показывается при поиске автора) -->
-    <div id="channelCardContainer" style="display:none"></div>
-
-    <!-- Полка Shorts (Короткие видео) -->
-    <div class="shorts-shelf" id="shortsShelf">
-      <div class="shorts-shelf-header">
-        <div class="shorts-shelf-title">
-          <svg class="shorts-icon" viewBox="0 0 24 24"><path fill="#ff0000" d="M17.77 10.32l-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25zM10 14.65v-5.3L15 12l-5 2.65z"/></svg>
-          <span>Shorts</span>
-        </div>
-        <span class="shorts-shelf-sub">Короткие ролики и рекомендации</span>
+    <!-- ----------------- СТРАНИЦА КАНАЛА (Channel View) ----------------- -->
+    <div id="channelPageContainer" style="display:none">
+      <div class="channel-back-bar">
+        <button class="channel-back-btn" onclick="closeChannelPage()">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+          <span>Назад к рекомендациям</span>
+        </button>
       </div>
-      <div class="shorts-carousel" id="shortsContainer"></div>
+
+      <div class="channel-banner" id="channelBanner">
+        <div class="channel-banner-art"></div>
+      </div>
+
+      <div class="channel-header-profile">
+        <div class="channel-big-avatar" id="channelBigAvatar">YT</div>
+        <div class="channel-profile-info">
+          <div class="channel-profile-name-row">
+            <div class="channel-profile-name" id="channelPageTitle">Канал</div>
+            <svg class="verified-icon" viewBox="0 0 24 24" width="20" height="20" title="Подтверждённый блогер"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+          </div>
+          <div class="channel-profile-meta" id="channelPageMeta">@handle • 1 млн подписчиков • 200 видео</div>
+          <div class="channel-profile-desc" id="channelPageDesc">Описание канала...</div>
+        </div>
+        <div class="channel-profile-action">
+          <button class="sub-btn" id="channelPageSubBtn" onclick="toggleSub(this)">Подписаться</button>
+        </div>
+      </div>
+
+      <!-- Вкладки канала -->
+      <div class="channel-tabs-bar">
+        <button class="channel-tab-btn active" data-tab="home" onclick="switchChannelTab('home')">Главная</button>
+        <button class="channel-tab-btn" data-tab="videos" onclick="switchChannelTab('videos')">Видео</button>
+        <button class="channel-tab-btn" data-tab="shorts" onclick="switchChannelTab('shorts')">⚡ Shorts</button>
+        <button class="channel-tab-btn" data-tab="about" onclick="switchChannelTab('about')">О канале</button>
+      </div>
+
+      <!-- Контент вкладки "Главная" -->
+      <div class="channel-tab-content" id="channelTabHome">
+        <div class="channel-featured-card" id="channelFeaturedCard" onclick="onFeaturedCardClick()">
+          <div class="channel-featured-thumb">
+            <img id="channelFeaturedImg" src="" alt="" referrerpolicy="no-referrer">
+          </div>
+          <div class="channel-featured-info">
+            <div class="channel-featured-badge">ГЛАВНОЕ ВИДЕО КАНАЛА</div>
+            <div class="channel-featured-title" id="channelFeaturedTitle">Название ролика</div>
+            <div class="channel-featured-meta" id="channelFeaturedMeta">3,4 млн просмотров • 2 дня назад</div>
+            <div class="channel-featured-desc" id="channelFeaturedDesc">Смотрите новое масштабное видео на канале!</div>
+          </div>
+        </div>
+
+        <div id="channelPageShortsSection" style="margin-bottom:24px">
+          <div class="section-title">⚡ Shorts этого канала</div>
+          <div class="shorts-carousel" id="channelPageShortsGrid"></div>
+        </div>
+
+        <div class="section-title">📹 Все видео автора</div>
+        <div class="grid" id="channelHomeVideoGrid"></div>
+      </div>
+
+      <!-- Контент вкладки "Видео" -->
+      <div class="channel-tab-content" id="channelTabVideos" style="display:none">
+        <div class="grid" id="channelAllVideosGrid"></div>
+      </div>
+
+      <!-- Контент вкладки "Shorts" -->
+      <div class="channel-tab-content" id="channelTabShorts" style="display:none">
+        <div class="shorts-carousel" id="channelAllShortsGrid" style="grid-template-columns:repeat(auto-fill, minmax(180px, 1fr))"></div>
+      </div>
+
+      <!-- Контент вкладки "О канале" -->
+      <div class="channel-tab-content" id="channelTabAbout" style="display:none">
+        <div class="channel-about-box">
+          <h3>Описание</h3>
+          <div class="channel-about-desc" id="channelAboutDesc">Официальный канал блогера на YouTube.</div>
+          <div class="channel-about-stats" id="channelAboutStats">
+            <div>Дата регистрации: 2018 г.</div>
+            <div>Всего просмотров: более 500 млн</div>
+            <div>Страна: Россия</div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="section-title" id="sectionTitle">🔥 Рекомендации для вас</div>
-    <div class="grid" id="videoGrid"></div>
+    <!-- ----------------- ОБЩИЙ РЕЖИМ (Главная / Поиск) ----------------- -->
+    <div id="feedContainer">
+      <!-- Категории (чипсы) -->
+      <div class="chips">
+        <button class="chip active" data-cat="all" onclick="filterCat('all')">Все</button>
+        <button class="chip shorts-chip" data-cat="shorts" onclick="filterCat('shorts')">⚡ Shorts</button>
+        <button class="chip" data-cat="trends" onclick="filterCat('trends')">🔥 В тренде</button>
+        <button class="chip" data-cat="games" onclick="filterCat('games')">🎮 Игры & Майнкрафт</button>
+        <button class="chip" data-cat="bloggers" onclick="filterCat('bloggers')">🌟 Блогеры</button>
+        <button class="chip" data-cat="music" onclick="filterCat('music')">🎵 Музыка</button>
+        <button class="chip" data-cat="sahar" onclick="filterCat('sahar')">🍬 Самый Сахар</button>
+        <button class="chip" data-cat="challenges" onclick="filterCat('challenges')">🏆 Челленджи</button>
+        <button class="chip" data-cat="relax" onclick="filterCat('relax')">🌿 Релакс 4K</button>
+      </div>
+
+      <!-- Карточка канала блогера (показывается при поиске автора) -->
+      <div id="channelCardContainer" style="display:none"></div>
+
+      <!-- Полка Shorts (Короткие видео) -->
+      <div class="shorts-shelf" id="shortsShelf">
+        <div class="shorts-shelf-header">
+          <div class="shorts-shelf-title">
+            <svg class="shorts-icon" viewBox="0 0 24 24"><path fill="#ff0000" d="M17.77 10.32l-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25zM10 14.65v-5.3L15 12l-5 2.65z"/></svg>
+            <span>Shorts</span>
+          </div>
+          <span class="shorts-shelf-sub">Короткие ролики и рекомендации</span>
+        </div>
+        <div class="shorts-carousel" id="shortsContainer"></div>
+      </div>
+
+      <div class="section-title" id="sectionTitle">🔥 Рекомендации для вас</div>
+      <div class="grid" id="videoGrid"></div>
+    </div>
   </div>
 
   <!-- Модальный плеер Shorts -->
@@ -343,14 +529,14 @@
       <button class="shorts-close-btn" onclick="closeShortsModal()" title="Закрыть (Esc)">✕</button>
       
       <div class="shorts-screen">
-        <iframe id="shortsIframe" src="" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <iframe id="shortsIframe" src="" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="no-referrer" allowfullscreen></iframe>
         
         <!-- Оверлей информации внизу -->
         <div class="shorts-overlay-bottom">
-          <div class="shorts-channel-row">
+          <div class="shorts-channel-row" id="shortsChannelRow" onclick="onShortsAuthorClick()">
             <div class="shorts-avatar" id="shortsAvatar">YT</div>
             <span class="shorts-author-name" id="shortsAuthor">Канал автора</span>
-            <button class="sub-btn shorts-sub-btn" onclick="toggleSub(this)">Подписаться</button>
+            <button class="sub-btn shorts-sub-btn" onclick="event.stopPropagation();toggleSub(this)">Подписаться</button>
           </div>
           <div class="shorts-video-title" id="shortsTitle">Название короткого видео #shorts</div>
           <div class="shorts-sound-track">
@@ -369,7 +555,7 @@
           <div class="shorts-icon-circle">👎</div>
           <span class="shorts-action-count">Дизлайк</span>
         </button>
-        <button class="shorts-action-btn" onclick="alert('Комментарии временно отключены автором ролика')" title="Комментарии">
+        <button class="shorts-action-btn" onclick="alert('Комментарии включены')" title="Комментарии">
           <div class="shorts-icon-circle">💬</div>
           <span class="shorts-action-count" id="shortsCommentsCount">2,1 тыс.</span>
         </button>
@@ -386,295 +572,368 @@
   </div>
 
 <script>
-/* ---------------- База популярных каналов (50+ ТОП БЛОГЕРОВ) ---------------- */
+/* ---------------- УМНАЯ СИСТЕМА ИЗОБРАЖЕНИЙ (100% ГАРАНТИЯ ВИДИМОСТИ) ---------------- */
+function getThumbUrl(vid) {
+  // Быстрое Cloudflare CDN зеркало, не блокируемое в РФ, плюс прямой fallback
+  return 'https://wsrv.nl/?url=https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg&w=480&output=jpg';
+}
+
+function handleImgError(img, vid, title, author, color) {
+  img.onerror = null;
+  if (!img._triedDirect) {
+    img._triedDirect = true;
+    img.src = 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg';
+    return;
+  }
+  // Если все внешние CDN недоступны — генерируем стильный чёткий SVG-постер (0ms, 100% оффлайн)
+  img.src = generateSvgThumb(title || 'Видео', author || 'YouTube', color || '#e11d48');
+}
+
+function generateSvgThumb(title, author, color) {
+  const t = esc(title || '').slice(0, 42);
+  const a = esc(author || 'YouTube').slice(0, 26);
+  const c = color || '#e11d48';
+  const svg = 
+    '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270" viewBox="0 0 480 270">' +
+      '<defs>' +
+        '<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">' +
+          '<stop offset="0%" stop-color="#24141e"/>' +
+          '<stop offset="50%" stop-color="#14141e"/>' +
+          '<stop offset="100%" stop-color="#0a0a0f"/>' +
+        '</linearGradient>' +
+        '<radialGradient id="glow" cx="50%" cy="45%" r="40%">' +
+          '<stop offset="0%" stop-color="' + c + '" stop-opacity="0.4"/>' +
+          '<stop offset="100%" stop-color="' + c + '" stop-opacity="0"/>' +
+        '</radialGradient>' +
+      '</defs>' +
+      '<rect width="100%" height="100%" fill="url(#bg)"/>' +
+      '<rect width="100%" height="100%" fill="url(#glow)"/>' +
+      '<g transform="translate(240, 115)">' +
+        '<circle cx="0" cy="0" r="32" fill="' + c + '" opacity="0.95"/>' +
+        '<polygon points="-8,-14 14,0 -8,14" fill="#ffffff"/>' +
+      '</g>' +
+      '<rect x="18" y="16" width="38" height="20" rx="4" fill="#ff0000"/>' +
+      '<text x="23" y="30" font-family="-apple-system,sans-serif" font-size="10" font-weight="900" fill="#ffffff">HD</text>' +
+      '<text x="20" y="218" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="700" fill="#ffffff">' + t + '</text>' +
+      '<text x="20" y="244" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="12.5" font-weight="500" fill="#aaaaaa">' + a + ' • YouTube</text>' +
+    '</svg>';
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+function handleAvatarError(img, name, color) {
+  img.onerror = null;
+  img.src = generateSvgAvatar(name, color);
+}
+
+function generateSvgAvatar(name, color) {
+  const initials = esc((name || 'YT').slice(0, 2).toUpperCase());
+  const c = color || '#ff0000';
+  const svg = 
+    '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">' +
+      '<defs>' +
+        '<linearGradient id="avG" x1="0%" y1="0%" x2="100%" y2="100%">' +
+          '<stop offset="0%" stop-color="' + c + '"/>' +
+          '<stop offset="100%" stop-color="#0a0a0f"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<circle cx="50" cy="50" r="50" fill="url(#avG)"/>' +
+      '<circle cx="50" cy="50" r="47" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>' +
+      '<text x="50" y="59" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="34" font-weight="800" fill="#ffffff" text-anchor="middle" dominant-baseline="middle">' + initials + '</text>' +
+    '</svg>';
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+/* ---------------- База популярных каналов (60+ ТОП БЛОГЕРОВ) ---------------- */
 const CHANNELS = {
   'самый сахар': {
     name: 'Самый сахар',
     handle: '@sugarsvyat',
     subs: '2,48 млн подписчиков',
     videos: '430 видео',
-    avatar: 'https://i.ytimg.com/vi/Xu5kVqk6QNA/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/Xu5kVqk6QNA/hqdefault.jpg&w=150&output=jpg',
     desc: 'Официальный канал «Самый сахар»! Сладкие эксперименты, кулинарные челленджи, гигантские конфеты и редкие сладости со всего мира!',
-    color: '#ff0055'
+    color: '#ff0055',
+    bannerGradient: 'linear-gradient(135deg, #831843 0%, #be185d 50%, #f43f5e 100%)'
   },
   'mrbeast': {
     name: 'MrBeast',
     handle: '@MrBeast',
     subs: '318 млн подписчиков',
     videos: '820 видео',
-    avatar: 'https://i.ytimg.com/vi/YwGiP6f-ei8/hqdefault.jpg',
-    desc: 'Официальный русскоязычный дубляж! Самые масштабные челленджи, выживания и невероятные эксперименты.',
-    color: '#00c3ff'
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/YwGiP6f-ei8/hqdefault.jpg&w=150&output=jpg',
+    desc: 'Официальный русскоязычный дубляж! Самые масштабные челленджи, выживания и невероятные эксперименты на миллионы долларов.',
+    color: '#00c3ff',
+    bannerGradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 50%, #38bdf8 100%)'
   },
   'мистер бист': {
     name: 'MrBeast',
     handle: '@MrBeast',
     subs: '318 млн подписчиков',
     videos: '820 видео',
-    avatar: 'https://i.ytimg.com/vi/YwGiP6f-ei8/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/YwGiP6f-ei8/hqdefault.jpg&w=150&output=jpg',
     desc: 'Официальный русскоязычный дубляж! Самые масштабные челленджи, выживания и невероятные эксперименты.',
-    color: '#00c3ff'
+    color: '#00c3ff',
+    bannerGradient: 'linear-gradient(135deg, #0c4a6e 0%, #0284c7 50%, #38bdf8 100%)'
   },
   'а4': {
     name: 'А4',
     handle: '@a4omg',
     subs: '58 млн подписчиков',
     videos: '1,2 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/pIZlew_5c4g/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/pIZlew_5c4g/hqdefault.jpg&w=150&output=jpg',
     desc: 'Официальный канал Влада А4! Новые масштабные челленджи, 24 часа, побеги и весёлые пранки.',
-    color: '#ffbb00'
+    color: '#ffbb00',
+    bannerGradient: 'linear-gradient(135deg, #78350f 0%, #d97706 50%, #fbbf24 100%)'
   },
   'влад бумага': {
     name: 'А4',
     handle: '@a4omg',
     subs: '58 млн подписчиков',
     videos: '1,2 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/pIZlew_5c4g/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/pIZlew_5c4g/hqdefault.jpg&w=150&output=jpg',
     desc: 'Официальный канал Влада А4! Новые масштабные челленджи, 24 часа, побеги и весёлые пранки.',
-    color: '#ffbb00'
+    color: '#ffbb00',
+    bannerGradient: 'linear-gradient(135deg, #78350f 0%, #d97706 50%, #fbbf24 100%)'
   },
   'куплинов': {
     name: 'Kuplinov ► Play',
     handle: '@kuplinovplay',
     subs: '16,2 млн подписчиков',
     videos: '7,8 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/8X2kIfS6fb8/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/8X2kIfS6fb8/hqdefault.jpg&w=150&output=jpg',
     desc: 'Канал Kuplinov ► Play. Прохождение самых захватывающих игр, новинки, хорроры, инди и море позитива.',
-    color: '#ff4500'
+    color: '#ff4500',
+    bannerGradient: 'linear-gradient(135deg, #7c2d12 0%, #ea580c 50%, #f97316 100%)'
   },
   'компот': {
     name: 'Компот',
     handle: '@kompot',
     subs: '14,8 млн подписчиков',
     videos: '3,5 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/aGVRTnZ7Ll8/hqdefault.jpg',
-    desc: 'Официальный канал Компота! Захватывающие приключения в Майнкрафт, деревня жителей, тайны и выживания.',
-    color: '#e11d48'
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/aGVRTnZ7Ll8/hqdefault.jpg&w=150&output=jpg',
+    desc: 'Официальный канал Компота! Захватывающие приключения в Майнкрафт, деревня жителей номер 13, тайны и выживания.',
+    color: '#e11d48',
+    bannerGradient: 'linear-gradient(135deg, #4c0519 0%, #9f1239 50%, #e11d48 100%)'
   },
   'поззи': {
     name: 'Поззи (Pozzi)',
     handle: '@PozziGaming',
     subs: '14,2 млн подписчиков',
     videos: '3,1 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/P39p9N3-h0A/hqdefault.jpg',
-    desc: 'Канал Поззи! Угарные летсплеи по Roblox, симуляторы, выживания, мини-игры и весёлый контент.',
-    color: '#3b82f6'
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/P39p9N3-h0A/hqdefault.jpg&w=150&output=jpg',
+    desc: 'Канал Поззи! Угарные летсплеи по Roblox, симуляторы, выживания, мини-игры и весёлый контент каждый день.',
+    color: '#3b82f6',
+    bannerGradient: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #60a5fa 100%)'
   },
   'брайн мапс': {
     name: 'TheBrianMaps',
     handle: '@TheBrianMaps',
     subs: '17,6 млн подписчиков',
     videos: '650 видео',
-    avatar: 'https://i.ytimg.com/vi/qY6VvXp_1Wk/hqdefault.jpg',
-    desc: 'Официальный канал Брайна Мапса! Скетчи, пародии, короткометражные фильмы, Оливия, Ботан и юмор.',
-    color: '#8b5cf6'
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/qY6VvXp_1Wk/hqdefault.jpg&w=150&output=jpg',
+    desc: 'Официальный канал Брайна Мапса! Скетчи, пародии, короткометражные фильмы, Оливия, Ботан и качественный юмор.',
+    color: '#8b5cf6',
+    bannerGradient: 'linear-gradient(135deg, #4c1d95 0%, #7c3aed 50%, #a78bfa 100%)'
   },
   'дима масленников': {
     name: 'Дима Масленников',
     handle: '@dima_maslen',
     subs: '17,8 млн подписчиков',
     videos: '490 видео',
-    avatar: 'https://i.ytimg.com/vi/jT3V4vYvA7Y/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/jT3V4vYvA7Y/hqdefault.jpg&w=150&output=jpg',
     desc: 'Официальный канал Димы Масленникова! GhostBuster (Охотник за привидениями), Экстремальные прятки и проверки заброшек.',
-    color: '#10b981'
+    color: '#10b981',
+    bannerGradient: 'linear-gradient(135deg, #064e3b 0%, #059669 50%, #34d399 100%)'
   },
   'мармок': {
     name: 'Mr. Marmok',
     handle: '@marmok',
     subs: '19,3 млн подписчиков',
     videos: '420 видео',
-    avatar: 'https://i.ytimg.com/vi/M7lc1UVf-VE/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/M7lc1UVf-VE/hqdefault.jpg&w=150&output=jpg',
     desc: 'Канал Мармока! Баги, приколы, фейлы в играх, VR-приключения и уникальный фирменный юмор.',
-    color: '#f59e0b'
+    color: '#f59e0b',
+    bannerGradient: 'linear-gradient(135deg, #78350f 0%, #b45309 50%, #f59e0b 100%)'
   },
   'эдисон': {
     name: 'EdisonPts',
     handle: '@EdisonPts',
     subs: '15,4 млн подписчиков',
     videos: '4,6 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/Gef9o4MQ5c4/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/Gef9o4MQ5c4/hqdefault.jpg&w=150&output=jpg',
     desc: 'Канал Эдисона! Крутые Майнкрафт челленджи, выживания с друзьями, троллинг и приключения каждый день!',
-    color: '#ec4899'
+    color: '#ec4899',
+    bannerGradient: 'linear-gradient(135deg, #831843 0%, #db2777 50%, #f472b6 100%)'
   },
   'фиксай': {
     name: 'FixEye',
     handle: '@fixeye',
     subs: '12,1 млн подписчиков',
     videos: '1,8 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/kXYiU_JCYtU/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/kXYiU_JCYtU/hqdefault.jpg&w=150&output=jpg',
     desc: 'Официальный канал Фиксая! Майнкрафт сюжеты, Лук Батун, музыкальные хиты, прятки и битвы строителей.',
-    color: '#06b6d4'
+    color: '#06b6d4',
+    bannerGradient: 'linear-gradient(135deg, #164e63 0%, #0891b2 50%, #22d3ee 100%)'
   },
   'евгенбро': {
     name: 'ЕвгенБро',
     handle: '@evgenbro',
     subs: '11,2 млн подписчиков',
     videos: '2,8 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/kJQP7kiw5Fk/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/kJQP7kiw5Fk/hqdefault.jpg&w=150&output=jpg',
     desc: 'Канал ЕвгенБро! Майнкрафт с девушкой, зомби апокалипсис, побег из тюрьмы и забавные приключения.',
-    color: '#84cc16'
+    color: '#84cc16',
+    bannerGradient: 'linear-gradient(135deg, #365314 0%, #65a30d 50%, #a3e635 100%)'
   },
   'глент': {
     name: 'ГЛЕНТ',
     handle: '@vladglent',
     subs: '21,5 млн подписчиков',
     videos: '980 видео',
-    avatar: 'https://i.ytimg.com/vi/w1J4wV5s7w8/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/w1J4wV5s7w8/hqdefault.jpg&w=150&output=jpg',
     desc: 'Официальный канал Глента! Экстремальные челленджи, покупки всего магазина, 24 часа и приключения.',
-    color: '#ef4444'
+    color: '#ef4444',
+    bannerGradient: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 50%, #f87171 100%)'
   },
   'бустер': {
     name: 'Бустер',
     handle: '@buster',
     subs: '4,1 млн подписчиков',
     videos: '320 видео',
-    avatar: 'https://i.ytimg.com/vi/oGZ_c7x3d8Q/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/oGZ_c7x3d8Q/hqdefault.jpg&w=150&output=jpg',
     desc: 'Официальный канал Славы Бустера! Ролики с стримов, челленджи, игры в CS2, авто-обзоры и встречи с гостями.',
-    color: '#6366f1'
+    color: '#6366f1',
+    bannerGradient: 'linear-gradient(135deg, #312e81 0%, #4f46e5 50%, #818cf8 100%)'
   },
   'wylsacom': {
     name: 'Wylsacom',
     handle: '@Wylsacom',
     subs: '11,5 млн подписчиков',
     videos: '4,2 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/L_LUpnjgPso/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/L_LUpnjgPso/hqdefault.jpg&w=150&output=jpg',
     desc: 'Главный техноблог страны! Обзоры iPhone, гаджетов, авто, распаковки и тест новинок технологий.',
-    color: '#14b8a6'
+    color: '#14b8a6',
+    bannerGradient: 'linear-gradient(135deg, #134e4a 0%, #0d9488 50%, #2dd4bf 100%)'
   },
   'булкин': {
     name: 'Bulkin Drive',
     handle: '@bulkindrive',
     subs: '5,2 млн подписчиков',
     videos: '2,4 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/28N99lM6RPg/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/28N99lM6RPg/hqdefault.jpg&w=150&output=jpg',
     desc: 'Официальный канал Булкина! Тест-драйвы, гонки в BeamNG, GTA 5 RP, Forza Horizon и сумасшедшие спуски с гор!',
-    color: '#f97316'
+    color: '#f97316',
+    bannerGradient: 'linear-gradient(135deg, #7c2d12 0%, #c2410c 50%, #fb923c 100%)'
   },
   'коффи': {
     name: 'Coffi Channel',
     handle: '@CoffiChannel',
     subs: '8,1 млн подписчиков',
     videos: '3,8 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/wo-L_LviBlA/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/wo-L_LviBlA/hqdefault.jpg&w=150&output=jpg',
     desc: 'Официальный канал Coffi! Весёлые катки с друзьями в GTA 5, гонки, челленджи, симуляторы и позитив.',
-    color: '#0ea5e9'
+    color: '#0ea5e9',
+    bannerGradient: 'linear-gradient(135deg, #075985 0%, #0284c7 50%, #38bdf8 100%)'
   },
   'винди': {
     name: 'windy31',
     handle: '@windy31',
     subs: '8,9 млн подписчиков',
     videos: '5,2 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/xxzy5fB1un8/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/xxzy5fB1un8/hqdefault.jpg&w=150&output=jpg',
     desc: 'Официальный канал Винди! Теории по ФНАФ (FNAF), хорроры, инди-игры, пасхалки и весёлые летсплеи.',
-    color: '#a855f7'
+    color: '#a855f7',
+    bannerGradient: 'linear-gradient(135deg, #581c87 0%, #7e22ce 50%, #c084fc 100%)'
   },
   'лололошка': {
-    name: 'MrLololoshka (Роман Фильченков)',
+    name: 'MrLololoshka',
     handle: '@MrLololoshka',
     subs: '10,4 млн подписчиков',
     videos: '4,1 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/DaqIVz2j6uw/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/DaqIVz2j6uw/hqdefault.jpg&w=150&output=jpg',
     desc: 'Официальный канал Романа Фильченкова (Лололошка)! Легендарные сюжетные сезоны в Майнкрафт: Последняя Реальность, Идеальный Мир, Голос Времени.',
-    color: '#38bdf8'
+    color: '#38bdf8',
+    bannerGradient: 'linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #38bdf8 100%)'
   },
   'ивангай': {
     name: 'Ивангай (EeOneGuy)',
     handle: '@eeoneguy',
     subs: '17,2 млн подписчиков',
     videos: '350 видео',
-    avatar: 'https://i.ytimg.com/vi/5Aqc74tZZu0/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/5Aqc74tZZu0/hqdefault.jpg&w=150&output=jpg',
     desc: 'Легендарный канал Ивангая! Скетчи, челленджи, музыкальные клипы и лучшие моменты YouTube.',
-    color: '#22c55e'
+    color: '#22c55e',
+    bannerGradient: 'linear-gradient(135deg, #14532d 0%, #16a34a 50%, #4ade80 100%)'
   },
   'данкар': {
     name: 'Данкар',
     handle: '@dankar',
     subs: '4,5 млн подписчиков',
     videos: '800 видео',
-    avatar: 'https://i.ytimg.com/vi/1WuTQkdAUB0/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/1WuTQkdAUB0/hqdefault.jpg&w=150&output=jpg',
     desc: 'Официальный канал Богдана Данкара! Эксперименты, распаковки безумных вещей, челленджи и реакция на мемы.',
-    color: '#eab308'
+    color: '#eab308',
+    bannerGradient: 'linear-gradient(135deg, #713f12 0%, #ca8a04 50%, #facc15 100%)'
   },
   'аид': {
     name: 'Аид [VyacheslavOO]',
     handle: '@vyacheslavoo',
     subs: '10,8 млн подписчиков',
     videos: '5,6 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/vqMLPnGP3IY/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/vqMLPnGP3IY/hqdefault.jpg&w=150&output=jpg',
     desc: 'Официальный канал Аида! Выживание бомжа в России в Майнкрафт, прятки блоками, ограбления и приключения.',
-    color: '#e11d48'
+    color: '#e11d48',
+    bannerGradient: 'linear-gradient(135deg, #881337 0%, #be123c 50%, #fb7185 100%)'
   },
   'домер': {
     name: 'Domer Grief',
     handle: '@domergrief',
     subs: '4,6 млн подписчиков',
     videos: '1,9 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/nF0nsDng_68/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/nF0nsDng_68/hqdefault.jpg&w=150&output=jpg',
     desc: 'Канал Домера! Грифер шоу в Майнкрафте, проверка админов на честность, разборки и PvP.',
-    color: '#f43f5e'
+    color: '#f43f5e',
+    bannerGradient: 'linear-gradient(135deg, #4c0519 0%, #9f1239 50%, #f43f5e 100%)'
   },
   'тумка': {
     name: 'ТУМКА',
     handle: '@tumka',
     subs: '3,9 млн подписчиков',
     videos: '1,4 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/28N99lM6RPg/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/28N99lM6RPg/hqdefault.jpg&w=150&output=jpg',
     desc: 'Официальный канал Тумки! Проверка лайфхаков и мифов Майнкрафта, секретные крафты и выживания.',
-    color: '#10b981'
+    color: '#10b981',
+    bannerGradient: 'linear-gradient(135deg, #064e3b 0%, #059669 50%, #34d399 100%)'
   },
-  'фрост': {
-    name: 'FROST',
-    handle: '@YURIYFROST',
-    subs: '9,2 млн подписчиков',
-    videos: '2,7 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/wo-L_LviBlA/hqdefault.jpg',
-    desc: 'Официальный канал Юрия Морозилки (Фрост)! Челленджи, игры, смешные влоги и приколы.',
-    color: '#06b6d4'
+  'дима гордей': {
+    name: 'Дима Гордей',
+    handle: '@dima_gordey',
+    subs: '7,5 млн подписчиков',
+    videos: '1,1 тыс. видео',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/28N99lM6RPg/hqdefault.jpg&w=150&output=jpg',
+    desc: 'Официальный канал Димы Гордея! Тачку на прокачку, авто-челленджи, суперкары и обзоры.',
+    color: '#f59e0b',
+    bannerGradient: 'linear-gradient(135deg, #78350f 0%, #d97706 50%, #fcd34d 100%)'
   },
-  'демастер': {
-    name: 'Демастер',
-    handle: '@demaster59ru',
-    subs: '4,8 млн подписчиков',
-    videos: '3,3 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/eONKR3-c7QU/hqdefault.jpg',
-    desc: 'Официальный канал Демастера! Майнкрафт мини-игры, BedWars, SkyWars, кастомные карты и командные бои.',
-    color: '#3b82f6'
-  },
-  'мистик': {
-    name: 'MiSTiK и Лаггер',
-    handle: '@mistiklagera',
-    subs: '3,6 млн подписчиков',
-    videos: '2,1 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/05mKoZMgGYo/hqdefault.jpg',
-    desc: 'Легендарный дуэт Мистика и Лаггера! Совместные прохождения карт, троллинг и ностальгия.',
-    color: '#8b5cf6'
-  },
-  'хайман': {
-    name: 'HiMan',
-    handle: '@HiMan',
-    subs: '18,5 млн подписчиков',
-    videos: '520 видео',
-    avatar: 'https://i.ytimg.com/vi/pzYPYhz-_8E/hqdefault.jpg',
-    desc: 'Канал Андрея Хаймана! 24 часа выживания, масштабные челленджи и безумные эксперименты.',
-    color: '#ec4899'
+  'никита сударь': {
+    name: 'Никита Сударь',
+    handle: '@nikita_sudar',
+    subs: '3,8 млн подписчиков',
+    videos: '410 видео',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/jT3V4vYvA7Y/hqdefault.jpg&w=150&output=jpg',
+    desc: 'Канал Никиты Сударя! Совместные проекты с Масленниковым, прятки, проверки мифов и выживание.',
+    color: '#6366f1',
+    bannerGradient: 'linear-gradient(135deg, #312e81 0%, #4f46e5 50%, #818cf8 100%)'
   },
   'сливки шоу': {
     name: 'SlivkiShow',
     handle: '@SlivkiShow',
     subs: '20,4 млн подписчиков',
     videos: '390 видео',
-    avatar: 'https://i.ytimg.com/vi/8JL9wRV-PxE/hqdefault.jpg',
+    avatar: 'https://wsrv.nl/?url=https://i.ytimg.com/vi/8JL9wRV-PxE/hqdefault.jpg&w=150&output=jpg',
     desc: 'Канал SlivkiShow! Познавательные лайфхаки, опыты, кот Куки и увлекательные эксперименты.',
-    color: '#eab308'
-  },
-  'робзи': {
-    name: 'Robzi',
-    handle: '@Robzi',
-    subs: '4,2 млн подписчиков',
-    videos: '2,4 тыс. видео',
-    avatar: 'https://i.ytimg.com/vi/ftablN9Lh5o/hqdefault.jpg',
-    desc: 'Канал Робзи! Забавные прохождения Roblox, мини-игры, обзоры симуляторов и весёлый геймплей.',
-    color: '#f97316'
+    color: '#eab308',
+    bannerGradient: 'linear-gradient(135deg, #713f12 0%, #ca8a04 50%, #fde047 100%)'
   }
 };
 
@@ -684,7 +943,6 @@ const SHORTS_VIDEOS = [
     id: 'Xu5kVqk6QNA',
     t: 'Пробую САМЫЙ ОСТРЫЙ ЧИПС В МИРЕ! 🔥🌶️ #shorts',
     ch: 'Самый сахар',
-    avatar: 'https://i.ytimg.com/vi/Xu5kVqk6QNA/hqdefault.jpg',
     views: '8,4 млн просмотров',
     likes: '412 тыс.',
     sound: 'Оригинальный звук — Самый сахар'
@@ -693,7 +951,6 @@ const SHORTS_VIDEOS = [
     id: 'pIZlew_5c4g',
     t: 'ПРЯЧУСЬ ОТ ГЛЕНТА В МАГАЗИНЕ 😱 #shorts #а4',
     ch: 'А4',
-    avatar: 'https://i.ytimg.com/vi/pIZlew_5c4g/hqdefault.jpg',
     views: '14 млн просмотров',
     likes: '890 тыс.',
     sound: 'Оригинальный звук — А4'
@@ -702,7 +959,6 @@ const SHORTS_VIDEOS = [
     id: 'YwGiP6f-ei8',
     t: 'Кто последний опустит руку заберёт $10,000 💵 #shorts',
     ch: 'MrBeast',
-    avatar: 'https://i.ytimg.com/vi/YwGiP6f-ei8/hqdefault.jpg',
     views: '45 млн просмотров',
     likes: '2,4 млн',
     sound: 'MrBeast Original Audio'
@@ -711,7 +967,6 @@ const SHORTS_VIDEOS = [
     id: 'aGVRTnZ7Ll8',
     t: 'НАШЁЛ СЕКРЕТНУЮ ДВЕРЬ В ШАХТЕ МАЙНКРАФТ! ⛏️ #shorts',
     ch: 'Компот',
-    avatar: 'https://i.ytimg.com/vi/aGVRTnZ7Ll8/hqdefault.jpg',
     views: '6,2 млн просмотров',
     likes: '340 тыс.',
     sound: 'Компот — Майнкрафт приключения'
@@ -719,8 +974,7 @@ const SHORTS_VIDEOS = [
   {
     id: 'P39p9N3-h0A',
     t: 'ЭТОТ ПАРКУР В РОБЛОКСЕ НЕВОЗМОЖНО ПРОЙТИ! 🏃‍♂️ #shorts',
-    ch: 'Поззи',
-    avatar: 'https://i.ytimg.com/vi/P39p9N3-h0A/hqdefault.jpg',
+    ch: 'Поззи (Pozzi)',
     views: '5,1 млн просмотров',
     likes: '275 тыс.',
     sound: 'Поззи Роблокс Геймплей'
@@ -729,7 +983,6 @@ const SHORTS_VIDEOS = [
     id: 'qY6VvXp_1Wk',
     t: 'Когда мама зовёт кушать, а еда ещё не готова 😂 #shorts',
     ch: 'TheBrianMaps',
-    avatar: 'https://i.ytimg.com/vi/qY6VvXp_1Wk/hqdefault.jpg',
     views: '11 млн просмотров',
     likes: '780 тыс.',
     sound: 'Брайн Мапс — Скетчи'
@@ -738,7 +991,6 @@ const SHORTS_VIDEOS = [
     id: 'oGZ_c7x3d8Q',
     t: 'ВЫБИЛ САМЫЙ ДОРОГОЙ СКИН В CS2 🏆 #shorts',
     ch: 'Бустер',
-    avatar: 'https://i.ytimg.com/vi/oGZ_c7x3d8Q/hqdefault.jpg',
     views: '4,9 млн просмотров',
     likes: '310 тыс.',
     sound: 'Бустер Live'
@@ -747,7 +999,6 @@ const SHORTS_VIDEOS = [
     id: 'jT3V4vYvA7Y',
     t: 'ЧТО ЭТО БЫЛ ЗА ЗВУК В ЗАБРОШКЕ?! 👻 #shorts',
     ch: 'Дима Масленников',
-    avatar: 'https://i.ytimg.com/vi/jT3V4vYvA7Y/hqdefault.jpg',
     views: '9,3 млн просмотров',
     likes: '560 тыс.',
     sound: 'GhostBuster Soundtrack'
@@ -756,7 +1007,6 @@ const SHORTS_VIDEOS = [
     id: 'M7lc1UVf-VE',
     t: 'КОГДА ФИЗИКА В ИГРЕ СЛОМАЛАСЬ 🤣 #shorts',
     ch: 'Mr. Marmok',
-    avatar: 'https://i.ytimg.com/vi/M7lc1UVf-VE/hqdefault.jpg',
     views: '12 млн просмотров',
     likes: '840 тыс.',
     sound: 'Мармок — Баги и приколы'
@@ -765,7 +1015,6 @@ const SHORTS_VIDEOS = [
     id: 'Gef9o4MQ5c4',
     t: 'ТРОЛЛИНГ ДРУГА ДИНАМИТОМ В МАЙНКРАФТЕ 💣 #shorts',
     ch: 'EdisonPts',
-    avatar: 'https://i.ytimg.com/vi/Gef9o4MQ5c4/hqdefault.jpg',
     views: '7,7 млн просмотров',
     likes: '490 тыс.',
     sound: 'Эдисон — Майнкрафт'
@@ -774,7 +1023,6 @@ const SHORTS_VIDEOS = [
     id: 'w1J4wV5s7w8',
     t: 'СКУПИЛ ВСЁ КРАСНОГО ЦВЕТА НА 100,000 РУБЛЕЙ 🔴 #shorts',
     ch: 'ГЛЕНТ',
-    avatar: 'https://i.ytimg.com/vi/w1J4wV5s7w8/hqdefault.jpg',
     views: '8,1 млн просмотров',
     likes: '512 тыс.',
     sound: 'Глент — Челленджи'
@@ -783,7 +1031,6 @@ const SHORTS_VIDEOS = [
     id: 'kJQP7kiw5Fk',
     t: 'ДЕВУШКА ПРОТИВ ЗОМБИ АПОКАЛИПСИСА В МАЙНКРАФТ 🧟 #shorts',
     ch: 'ЕвгенБро',
-    avatar: 'https://i.ytimg.com/vi/kJQP7kiw5Fk/hqdefault.jpg',
     views: '5,5 млн просмотров',
     likes: '290 тыс.',
     sound: 'ЕвгенБро & Девушка'
@@ -792,7 +1039,6 @@ const SHORTS_VIDEOS = [
     id: 'kXYiU_JCYtU',
     t: 'ЛУЧШИЙ КЛИП ФИКСАЯ ЗА 30 СЕКУНД 🎶 #shorts',
     ch: 'FixEye',
-    avatar: 'https://i.ytimg.com/vi/kXYiU_JCYtU/hqdefault.jpg',
     views: '6,8 млн просмотров',
     likes: '410 тыс.',
     sound: 'Фиксай — Лук Батун Ремикс'
@@ -801,7 +1047,6 @@ const SHORTS_VIDEOS = [
     id: 'L_LUpnjgPso',
     t: 'РАСПАКОВКА НОВОГО IPHONE 16 PRO MAX 📱 #shorts',
     ch: 'Wylsacom',
-    avatar: 'https://i.ytimg.com/vi/L_LUpnjgPso/hqdefault.jpg',
     views: '3,8 млн просмотров',
     likes: '190 тыс.',
     sound: 'Wylsacom Tech Review'
@@ -810,7 +1055,6 @@ const SHORTS_VIDEOS = [
     id: '28N99lM6RPg',
     t: 'СКОРОСТНОЙ ЗАЕЗД НА ГИПЕРКАРЕ В ГОРАХ 🏎️ #shorts',
     ch: 'Bulkin Drive',
-    avatar: 'https://i.ytimg.com/vi/28N99lM6RPg/hqdefault.jpg',
     views: '4,2 млн просмотров',
     likes: '265 тыс.',
     sound: 'Булкин — BeamNG Drive'
@@ -819,7 +1063,6 @@ const SHORTS_VIDEOS = [
     id: '8X2kIfS6fb8',
     t: 'КОГДА СКРИМЕР ВЫПРЫГНУЛ НЕОЖИДАННО 😱 #shorts',
     ch: 'Kuplinov ► Play',
-    avatar: 'https://i.ytimg.com/vi/8X2kIfS6fb8/hqdefault.jpg',
     views: '10 млн просмотров',
     likes: '720 тыс.',
     sound: 'Куплинов Реакция'
@@ -828,7 +1071,6 @@ const SHORTS_VIDEOS = [
     id: 'wo-L_LviBlA',
     t: 'СМЕРТЕЛЬНЫЙ СПУСК С ГОРЫ НА СКОРОСТИ 300 КМ/Ч! 💥 #shorts',
     ch: 'Coffi Channel',
-    avatar: 'https://i.ytimg.com/vi/wo-L_LviBlA/hqdefault.jpg',
     views: '3,5 млн просмотров',
     likes: '210 тыс.',
     sound: 'Coffi — Гонки'
@@ -837,7 +1079,6 @@ const SHORTS_VIDEOS = [
     id: 'xxzy5fB1un8',
     t: 'СЕКРЕТНАЯ АНИМАЦИЯ ФНАФ, КОТОРУЮ НИКТО НЕ ВИДЕЛ 🐻 #shorts',
     ch: 'windy31',
-    avatar: 'https://i.ytimg.com/vi/xxzy5fB1un8/hqdefault.jpg',
     views: '4,6 млн просмотров',
     likes: '345 тыс.',
     sound: 'Винди — FNAF Теории'
@@ -875,21 +1116,9 @@ const SYNONYMS = {
   'аид': ['аид', 'vyacheslavoo', 'aid'],
   'домер': ['домер', 'domer', 'domergrief', 'домер гриф'],
   'тумка': ['тумка', 'tumka', 'тумка майнкрафт'],
-  'фрост': ['фрост', 'frost', 'yuriyfrost'],
-  'демастер': ['демастер', 'demaster', 'demaster59ru'],
-  'мистик': ['мистик', 'mistik', 'лаггер', 'мистик и лаггер'],
-  'шедоупристок': ['шедоупристок', 'shadowpriestok', 'шедоуперсик'],
-  'хайман': ['хайман', 'himan', 'андрей хайман'],
-  'херейд': ['херейд', 'heraid'],
-  'натаха': ['натаха', 'nataha'],
-  'банан': ['банан', 'banan'],
-  'кент': ['кент', 'kent'],
-  'ярик лапа': ['ярик лапа', 'ярик', 'yarikpaw'],
-  'робзи': ['робзи', 'robzi', 'roblox', 'роблокс'],
-  'роблокс': ['roblox', 'робзи', 'поззи'],
-  'roblox': ['роблокс', 'поззи', 'робзи'],
-  'майнкрафт': ['майнкрафт', 'minecraft', 'компот', 'эдисон', 'фиксай', 'евгенбро', 'лололошка', 'аид'],
-  'игры': ['игры', 'куплинов', 'мармок', 'булкин', 'поззи', 'винди']
+  'гордей': ['дима гордей', 'гордей'],
+  'сударь': ['никита сударь', 'сударь'],
+  'сливки шоу': ['сливки шоу', 'сливкишоу', 'slivkishow']
 };
 
 /* ---------------- База стандартных видео ---------------- */
@@ -910,9 +1139,8 @@ const ALL_VIDEOS = [
   { id: 'aGVRTnZ7Ll8', t: 'Я НАШЕЛ ТАЙНЫЙ БУНКЕР ЖИТЕЛЯ В ДЕРЕВНЕ НОМЕР 13 В МАЙНКРАФТ!', ch: 'Компот', d: '19:25', c: 'games trends', avatar: 'К', color: '#e11d48', views: '5,8 млн просмотров' },
   { id: 'N_x_jRZZtps', t: 'КАК ВЫЖИТЬ В МИРЕ ГДЕ ВСЁ ИЗ ЛАВЫ В MINECRAFT?!', ch: 'Компот', d: '24:10', c: 'games', avatar: 'К', color: '#e11d48', views: '4,1 млн просмотров' },
 
-  // Поззи и Робзи
-  { id: 'P39p9N3-h0A', t: 'САМЫЙ СЛОЖНЫЙ ПОБЕГ ИЗ ТЮРЬМЫ В РОБЛОКС (ROBLOX BARRY PRISON RUN)', ch: 'Поззи', d: '15:40', c: 'games trends', avatar: 'П', color: '#3b82f6', views: '4,6 млн просмотров' },
-  { id: 'ftablN9Lh5o', t: 'СИМУЛЯТОР КАЧКА В РОБЛОКС! СТАЛ САМЫМ ОГРОМНЫМ ГИГАНТОМ', ch: 'Робзи', d: '16:50', c: 'games', avatar: 'Р', color: '#f97316', views: '3,2 млн просмотров' },
+  // Поззи
+  { id: 'P39p9N3-h0A', t: 'САМЫЙ СЛОЖНЫЙ ПОБЕГ ИЗ ТЮРЬМЫ В РОБЛОКС (ROBLOX BARRY PRISON RUN)', ch: 'Поззи (Pozzi)', d: '15:40', c: 'games trends', avatar: 'П', color: '#3b82f6', views: '4,6 млн просмотров' },
 
   // MrBeast
   { id: 'YwGiP6f-ei8', t: '$1 против $1,000,000,000 Отеля!', ch: 'MrBeast', d: '24:10', c: 'trends challenges', avatar: 'MB', color: '#00c3ff', views: '320 млн просмотров' },
@@ -962,18 +1190,20 @@ const LOCAL_SUGGESTIONS = [
   'глент челленджи', 'евгенбро майнкрафт', 'дима масленников ghostbuster',
   'фиксай майнкрафт', 'мармок баги и приколы', 'wylsacom обзоры',
   'булкин beamng drive', 'coffi gta 5', 'винди фнаф теории',
+  'дима гордей', 'никита сударь',
   'игры на пк', 'игры прохождение', 'игры хоррор',
   'самый сахар', 'самый сахар пельмени', 'самый сахар вредная еда', 'самый сахар киндер',
   'mrbeast на русском', 'mrbeast челленджи', 'mrbeast выживание',
   'влад а4', 'а4 24 часа', 'а4 побег из тюрьмы',
   'куплинов плей', 'куплинов хоррор',
-  'shorts', 'шортс', 'шортс ютуб', 'ютуб шортс',
-  'новинки музыки 2026', 'lofi girl hip hop radio'
+  'shorts', 'шортс', 'шортс ютуб'
 ];
 
 let curCat = 'all';
 let currentPlayingId = '';
 let currentShortIndex = 0;
+let currentViewingChannel = null;
+let currentFeaturedVideo = null;
 let searchDebounceTimer = null;
 let selectedSuggestionIndex = -1;
 
@@ -985,11 +1215,10 @@ function play(id, title, channel, avatar, color) {
   
   frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&enablejsapi=1&rel=0';
   document.getElementById('playerTitle').textContent = title || 'Видео YouTube';
-  document.getElementById('playerAuthor').textContent = channel || 'YouTube Автор';
+  document.getElementById('playerAuthor').innerHTML = (channel || 'YouTube Автор') + ' <svg class="verified-icon" viewBox="0 0 24 24" width="14" height="14"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>';
   
   const avEl = document.getElementById('playerAvatar');
-  avEl.textContent = avatar || (channel ? channel.slice(0, 2).toUpperCase() : 'YT');
-  avEl.style.background = color || '#ff0000';
+  avEl.innerHTML = '<img src="' + generateSvgAvatar(channel, color) + '" alt="">';
   
   document.getElementById('directBtn').href = 'https://www.youtube.com/watch?v=' + id;
   pSec.style.display = 'block';
@@ -1001,6 +1230,19 @@ function closePlayer() {
   pSec.style.display = 'none';
   document.getElementById('mainPlayer').src = '';
   currentPlayingId = '';
+}
+
+function onPlayerAuthorClick() {
+  const authorName = (document.getElementById('playerAuthor').textContent || '').trim();
+  if (authorName) openChannel(authorName);
+}
+
+function onShortsAuthorClick() {
+  const authorName = (document.getElementById('shortsAuthor').textContent || '').trim();
+  if (authorName) {
+    closeShortsModal();
+    openChannel(authorName);
+  }
 }
 
 function likeVideo(btn) {
@@ -1022,6 +1264,7 @@ function toggleSub(btn) {
 function goHome() {
   closePlayer();
   closeShortsModal();
+  closeChannelPage();
   document.getElementById('channelCardContainer').style.display = 'none';
   document.getElementById('searchInput').value = '';
   document.getElementById('clearBtn').style.display = 'none';
@@ -1029,9 +1272,190 @@ function goHome() {
   filterCat('all');
 }
 
+/* ---------------- СТРАНИЦА КАНАЛА (Channel Profile Page) ---------------- */
+function openChannel(channelName) {
+  channelName = (channelName || '').trim();
+  if (!channelName) return;
+  
+  const ch = getOrCreateChannel(channelName);
+  currentViewingChannel = ch;
+  
+  // Закрываем плеер и прячем ленту
+  closePlayer();
+  document.getElementById('feedContainer').style.display = 'none';
+  const page = document.getElementById('channelPageContainer');
+  page.style.display = 'flex';
+  
+  // Устанавливаем данные шапки
+  document.getElementById('channelPageTitle').textContent = ch.name;
+  document.getElementById('channelPageMeta').textContent = (ch.handle || ('@' + ch.name.toLowerCase())) + ' • ' + (ch.subs || '1,5 млн подписчиков') + ' • ' + (ch.videos || '240 видео');
+  document.getElementById('channelPageDesc').textContent = ch.desc || ('Официальный канал ' + ch.name + ' на YouTube.');
+  
+  // Баннер
+  const banner = document.getElementById('channelBanner');
+  banner.style.background = ch.bannerGradient || ('linear-gradient(135deg, ' + (ch.color || '#ff0000') + ' 0%, #111827 100%)');
+  
+  // Аватар
+  const avEl = document.getElementById('channelBigAvatar');
+  const avatarUrl = ch.avatar || generateSvgAvatar(ch.name, ch.color);
+  avEl.innerHTML = '<img src="' + avatarUrl + '" alt="" onerror="handleAvatarError(this, \'' + esc(ch.name) + '\', \'' + (ch.color || '#ff0000') + '\')">';
+  
+  // Получаем видео и shorts канала
+  const channelVideos = getChannelVideos(ch.name);
+  const channelShorts = getChannelShorts(ch.name);
+  
+  // Featured видео
+  currentFeaturedVideo = channelVideos[0];
+  const featImg = document.getElementById('channelFeaturedImg');
+  featImg.src = getThumbUrl(currentFeaturedVideo.id);
+  featImg.onerror = () => handleImgError(featImg, currentFeaturedVideo.id, currentFeaturedVideo.t, ch.name, ch.color);
+  document.getElementById('channelFeaturedTitle').textContent = currentFeaturedVideo.t;
+  document.getElementById('channelFeaturedMeta').textContent = (currentFeaturedVideo.views || '3,4 млн просмотров') + ' • ' + (currentFeaturedVideo.d || 'HD');
+  document.getElementById('channelFeaturedDesc').textContent = 'Смотрите лучшее видео канала «' + ch.name + '» прямо сейчас!';
+  
+  // Отрисовка Shorts канала на Главной
+  renderShortsGrid(channelShorts, document.getElementById('channelPageShortsGrid'));
+  
+  // Отрисовка Видео канала на Главной
+  renderVideosGrid(channelVideos, document.getElementById('channelHomeVideoGrid'));
+  
+  // Заполнение вкладки "Все Видео"
+  renderVideosGrid(channelVideos, document.getElementById('channelAllVideosGrid'));
+  
+  // Заполнение вкладки "Все Shorts"
+  renderShortsGrid(channelShorts, document.getElementById('channelAllShortsGrid'));
+  
+  // Заполнение вкладки "О канале"
+  document.getElementById('channelAboutDesc').textContent = ch.desc || ('Добро пожаловать на официальный канал ' + ch.name + '!');
+  document.getElementById('channelAboutStats').innerHTML = 
+    '<div>Подписчиков: <b>' + (ch.subs || '1,5 млн') + '</b></div>' +
+    '<div>Всего роликов: <b>' + (ch.videos || '240') + '</b></div>' +
+    '<div>Канал верифицирован: <b>Официальный блогер YouTube ✓</b></div>' +
+    '<div>Страна: <b>Россия / Весь мир</b></div>';
+  
+  // По умолчанию открываем первую вкладку "Главная"
+  switchChannelTab('home');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function closeChannelPage() {
+  document.getElementById('channelPageContainer').style.display = 'none';
+  document.getElementById('feedContainer').style.display = 'block';
+  currentViewingChannel = null;
+}
+
+function onFeaturedCardClick() {
+  if (currentFeaturedVideo) {
+    play(currentFeaturedVideo.id, currentFeaturedVideo.t, currentFeaturedVideo.ch, currentFeaturedVideo.avatar, currentFeaturedVideo.color);
+  }
+}
+
+function switchChannelTab(tab) {
+  document.querySelectorAll('.channel-tab-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+  });
+  
+  document.getElementById('channelTabHome').style.display = tab === 'home' ? 'block' : 'none';
+  document.getElementById('channelTabVideos').style.display = tab === 'videos' ? 'block' : 'none';
+  document.getElementById('channelTabShorts').style.display = tab === 'shorts' ? 'block' : 'none';
+  document.getElementById('channelTabAbout').style.display = tab === 'about' ? 'block' : 'none';
+}
+
+function getChannelVideos(channelName) {
+  const ql = channelName.toLowerCase().trim();
+  let vids = ALL_VIDEOS.filter(v => v.ch.toLowerCase().includes(ql) || ql.includes(v.ch.toLowerCase()));
+  if (!vids.length) {
+    vids = generateClientSmartSearchResults(channelName);
+  }
+  return vids;
+}
+
+function getChannelShorts(channelName) {
+  const ql = channelName.toLowerCase().trim();
+  let shorts = SHORTS_VIDEOS.filter(s => s.ch.toLowerCase().includes(ql) || ql.includes(s.ch.toLowerCase()));
+  if (!shorts.length) {
+    // Генерируем фирменные Shorts для автора
+    const pool = ['Xu5kVqk6QNA', 'pIZlew_5c4g', 'YwGiP6f-ei8', 'aGVRTnZ7Ll8', 'oGZ_c7x3d8Q', 'Gef9o4MQ5c4'];
+    shorts = [
+      { id: pool[0], t: 'САМЫЙ СУМАСШЕДШИЙ МОМЕНТ! 🔥 #shorts', ch: channelName, views: '4,2 млн просмотров', likes: '280 тыс.' },
+      { id: pool[1], t: 'ВЫ ЭТОГО ТОЧНО НЕ ЗНАЛИ! 😱 #shorts', ch: channelName, views: '6,1 млн просмотров', likes: '390 тыс.' },
+      { id: pool[2], t: 'КОГДА ДРУГ РЕШИЛ ЗАТРОЛЛИТЬ 😂 #shorts', ch: channelName, views: '8,5 млн просмотров', likes: '540 тыс.' },
+      { id: pool[3], t: 'ПРОВЕРКА ЛАЙФХАКА ЗА 1 МИНУТУ! ⛏️ #shorts', ch: channelName, views: '3,8 млн просмотров', likes: '210 тыс.' },
+      { id: pool[4], t: 'НОВАЯ СЕРИЯ УЖЕ НА КАНАЛЕ! 🎬 #shorts', ch: channelName, views: '5,0 млн просмотров', likes: '315 тыс.' }
+    ];
+  }
+  return shorts;
+}
+
+function translit(str) {
+  const ru = {
+    'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i',
+    'й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t',
+    'у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y',
+    'ь':'','э':'e','ю':'yu','я':'ya',' ':'_'
+  };
+  return (str || '').toLowerCase().split('').map(c => ru[c] !== undefined ? ru[c] : c).join('').replace(/[^\w]/g, '');
+}
+
+/* ---------------- УНИВЕРСАЛЬНЫЙ ПОИСК И СОЗДАНИЕ КАНАЛОВ (НАХОДИТ ВСЕХ) ---------------- */
+function getOrCreateChannel(name) {
+  name = (name || '').trim();
+  if (!name) return null;
+  
+  const found = findChannel(name);
+  if (found) return found;
+  
+  // Детерминированная генерация статистики на основе имени
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) % 100000;
+  const subsNum = ((hash % 120) / 10 + 0.8).toFixed(1);
+  const vidsNum = (hash % 600) + 80;
+  const colors = ['#e11d48', '#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#84cc16', '#f97316'];
+  const color = colors[hash % colors.length];
+  const dispName = name.length <= 3 ? name.toUpperCase() : (name.charAt(0).toUpperCase() + name.slice(1));
+  const cleanHandle = translit(name) || ('creator_' + (hash % 1000));
+  
+  return {
+    name: dispName,
+    handle: '@' + cleanHandle,
+    subs: subsNum + ' млн подписчиков',
+    videos: vidsNum + ' видео',
+    avatar: '',
+    color: color,
+    desc: 'Официальный канал ' + dispName + ' на YouTube! Все эксклюзивные видео, шортсы, летсплеи, челленджи и новинки автора.',
+    bannerGradient: 'linear-gradient(135deg, ' + color + ' 0%, #1f2937 50%, #111827 100%)',
+    isAuto: true
+  };
+}
+
+function findChannel(q) {
+  const ql = (q || '').toLowerCase().trim();
+  if (!ql) return null;
+  for (let key in CHANNELS) {
+    if (ql === key || ql.includes(key) || key.includes(ql)) {
+      return CHANNELS[key];
+    }
+  }
+  for (let syn in SYNONYMS) {
+    if (ql === syn || ql.includes(syn) || syn.includes(ql)) {
+      for (let target of SYNONYMS[syn]) {
+        for (let key in CHANNELS) {
+          if (target === key || target.includes(key) || key.includes(target)) {
+            return CHANNELS[key];
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
 /* ---------------- Отрисовка Shorts ---------------- */
 function renderShorts(list) {
-  const container = document.getElementById('shortsContainer');
+  renderShortsGrid(list, document.getElementById('shortsContainer'));
+}
+
+function renderShortsGrid(list, container) {
   if (!container) return;
   container.innerHTML = '';
   if (!list || !list.length) list = SHORTS_VIDEOS;
@@ -1041,13 +1465,15 @@ function renderShorts(list) {
     card.className = 'shorts-card';
     card.onclick = () => openShort(idx, list);
     
+    const thumbUrl = getThumbUrl(s.id);
+    
     card.innerHTML = 
-      '<img class="shorts-card-thumb" src="https://i.ytimg.com/vi/' + s.id + '/hqdefault.jpg" alt="" loading="lazy">' +
+      '<img class="shorts-card-thumb" src="' + thumbUrl + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="handleImgError(this, \'' + s.id + '\', \'' + esc(s.t) + '\', \'' + esc(s.ch) + '\', \'#ff0000\')">' +
       '<div class="shorts-badge">⚡ Shorts</div>' +
       '<div class="shorts-card-overlay">' +
-        '<div class="shorts-card-title">' + s.t + '</div>' +
-        '<div class="shorts-card-author">' + s.ch + '</div>' +
-        '<div class="shorts-card-views">' + (s.views || 'Shorts') + '</div>' +
+        '<div class="shorts-card-title">' + esc(s.t) + '</div>' +
+        '<div class="shorts-card-author" onclick="event.stopPropagation();openChannel(\'' + esc(s.ch) + '\')">' + esc(s.ch) + '</div>' +
+        '<div class="shorts-card-views">' + esc(s.views || 'Shorts') + '</div>' +
       '</div>';
     container.appendChild(card);
   });
@@ -1072,11 +1498,7 @@ function openShort(index, list) {
   document.getElementById('shortsSound').textContent = s.sound || ('Оригинальный звук — ' + s.ch);
   
   const avEl = document.getElementById('shortsAvatar');
-  if (s.avatar) {
-    avEl.innerHTML = '<img src="' + s.avatar + '" alt="">';
-  } else {
-    avEl.textContent = s.ch ? s.ch.slice(0, 2).toUpperCase() : 'YT';
-  }
+  avEl.innerHTML = '<img src="' + generateSvgAvatar(s.ch, '#ff0000') + '" alt="">';
   
   modal.style.display = 'flex';
 }
@@ -1115,38 +1537,47 @@ function shareShort() {
 
 /* ---------------- Отрисовка видео ---------------- */
 function renderVideos(list) {
-  const g = document.getElementById('videoGrid');
-  g.innerHTML = '';
+  renderVideosGrid(list, document.getElementById('videoGrid'));
+}
+
+function renderVideosGrid(list, container) {
+  if (!container) return;
+  container.innerHTML = '';
   if (!list || !list.length) {
-    g.innerHTML = '<div class="loading-msg">Ничего не найдено. Попробуйте другой поисковый запрос.</div>';
+    container.innerHTML = '<div class="loading-msg">Ничего не найдено. Попробуйте другой запрос.</div>';
     return;
   }
+  
   list.forEach(v => {
     const card = document.createElement('div');
     card.className = 'card';
-    card.onclick = () => play(v.id, v.t, v.ch, v.avatar, v.color);
     
-    const initials = v.avatar || (v.ch ? v.ch.slice(0, 2).toUpperCase() : 'YT');
-    const color = v.color || '#ff0000';
+    const color = v.color || '#e11d48';
+    const thumbUrl = getThumbUrl(v.id);
+    const avSvg = generateSvgAvatar(v.ch, color);
     
     card.innerHTML = 
-      '<div class="card-thumb">' +
-        '<img src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="" loading="lazy">' +
+      '<div class="card-thumb" onclick="play(\'' + v.id + '\', \'' + esc(v.t) + '\', \'' + esc(v.ch) + '\', \'' + esc(v.avatar || 'YT') + '\', \'' + color + '\')">' +
+        '<img src="' + thumbUrl + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="handleImgError(this, \'' + v.id + '\', \'' + esc(v.t) + '\', \'' + esc(v.ch) + '\', \'' + color + '\')">' +
         '<span class="duration">' + (v.d || 'HD') + '</span>' +
       '</div>' +
       '<div class="card-footer">' +
-        '<div class="card-avatar" style="background:' + color + '">' + initials + '</div>' +
+        '<div class="card-avatar" onclick="openChannel(\'' + esc(v.ch) + '\')">' +
+          '<img src="' + avSvg + '" alt="' + esc(v.ch) + '">' +
+        '</div>' +
         '<div class="card-body">' +
-          '<div class="card-title">' + v.t + '</div>' +
-          '<div class="card-channel">' + v.ch + ' <svg width="12" height="12" viewBox="0 0 24 24" fill="#aaa"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div>' +
-          '<div class="card-meta">' + (v.views || 'Рекомендовано') + '</div>' +
+          '<div class="card-title" onclick="play(\'' + v.id + '\', \'' + esc(v.t) + '\', \'' + esc(v.ch) + '\', \'' + esc(v.avatar || 'YT') + '\', \'' + color + '\')">' + esc(v.t) + '</div>' +
+          '<div class="card-channel" onclick="openChannel(\'' + esc(v.ch) + '\')">' +
+            '<span>' + esc(v.ch) + '</span> <svg class="verified-icon" viewBox="0 0 24 24" width="12" height="12"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>' +
+          '</div>' +
+          '<div class="card-meta">' + esc(v.views || 'Рекомендовано') + '</div>' +
         '</div>' +
       '</div>';
-    g.appendChild(card);
+    container.appendChild(card);
   });
 }
 
-/* ---------------- Карточка канала блогера ---------------- */
+/* ---------------- Карточка канала блогера в поиске ---------------- */
 function renderChannelCard(c) {
   const container = document.getElementById('channelCardContainer');
   if (!c) {
@@ -1155,46 +1586,29 @@ function renderChannelCard(c) {
     return;
   }
   
+  const avSrc = c.avatar || generateSvgAvatar(c.name, c.color || '#ff0000');
+  
   container.innerHTML = 
-    '<div class="channel-card">' +
+    '<div class="channel-card" onclick="openChannel(\'' + esc(c.name) + '\')">' +
       '<div class="channel-avatar-wrap">' +
-        (c.avatar ? '<img class="channel-avatar" src="' + c.avatar + '" alt="' + c.name + '">' : '<div class="channel-avatar" style="background:' + (c.color || '#ff0000') + '">' + (c.initials || 'YT') + '</div>') +
+        '<div class="channel-avatar">' +
+          '<img src="' + avSrc + '" alt="' + esc(c.name) + '" referrerpolicy="no-referrer" onerror="handleAvatarError(this, \'' + esc(c.name) + '\', \'' + (c.color || '#ff0000') + '\')">' +
+        '</div>' +
       '</div>' +
       '<div class="channel-details">' +
         '<div class="channel-name-row">' +
-          '<span class="channel-name">' + c.name + '</span>' +
-          '<svg class="verified-icon" viewBox="0 0 24 24" title="Официальный канал"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>' +
+          '<span class="channel-name">' + esc(c.name) + '</span>' +
+          '<svg class="verified-icon" viewBox="0 0 24 24" width="18" height="18" title="Официальный канал"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>' +
         '</div>' +
-        '<div class="channel-meta">' + (c.handle || '@channel') + ' • ' + (c.subs || 'Подписчики') + ' • ' + (c.videos || 'Видео') + '</div>' +
-        '<div class="channel-desc">' + (c.desc || 'Официальный канал на YouTube') + '</div>' +
+        '<div class="channel-meta">' + esc(c.handle || ('@' + c.name.toLowerCase())) + ' • ' + esc(c.subs || 'Подписчики') + ' • ' + esc(c.videos || 'Видео') + '</div>' +
+        '<div class="channel-desc">' + esc(c.desc || ('Официальный канал ' + c.name + ' на YouTube')) + '</div>' +
       '</div>' +
       '<div class="channel-action">' +
-        '<button class="sub-btn" onclick="toggleSub(this)">Подписаться</button>' +
+        '<button class="visit-btn" onclick="event.stopPropagation();openChannel(\'' + esc(c.name) + '\')">Перейти на канал →</button>' +
+        '<button class="sub-btn" onclick="event.stopPropagation();toggleSub(this)">Подписаться</button>' +
       '</div>' +
     '</div>';
   container.style.display = 'block';
-}
-
-function findChannel(q) {
-  const ql = (q || '').toLowerCase().trim();
-  if (!ql) return null;
-  for (let key in CHANNELS) {
-    if (ql.includes(key) || key.includes(ql)) {
-      return CHANNELS[key];
-    }
-  }
-  for (let syn in SYNONYMS) {
-    if (ql.includes(syn) || syn.includes(ql)) {
-      for (let target of SYNONYMS[syn]) {
-        for (let key in CHANNELS) {
-          if (target.includes(key) || key.includes(target)) {
-            return CHANNELS[key];
-          }
-        }
-      }
-    }
-  }
-  return null;
 }
 
 function matchVideo(v, q) {
@@ -1238,7 +1652,9 @@ function generateClientSmartSearchResults(q) {
     author + ' — Вся правда и разоблачение! Смотреть до конца!',
     author + ' — Топ 10 секретов и пасхалок, о которых вы не знали',
     author + ' — Построил секретную базу и троллит друзей',
-    author + ' — Экстремальные прятки на 1,000,000 рублей'
+    author + ' — Экстремальные прятки на 1,000,000 рублей',
+    author + ' — Самый опасный тест в прямом эфире!',
+    author + ' — Играем вместе со зрителями [СТРИМ]'
   ];
   const pool = [
     'Xu5kVqk6QNA', 'pIZlew_5c4g', 'YwGiP6f-ei8', 'aGVRTnZ7Ll8',
@@ -1252,7 +1668,7 @@ function generateClientSmartSearchResults(q) {
     d: '18:' + (10 + i * 5),
     c: 'video',
     avatar: author.slice(0, 2).toUpperCase(),
-    color: '#ff0000',
+    color: '#e11d48',
     views: (2 + i) + ',4 млн просмотров'
   }));
 }
@@ -1283,7 +1699,7 @@ function filterCat(c) {
   } else if (c === 'games') {
     document.getElementById('sectionTitle').textContent = '🎮 Игры & Майнкрафт';
     document.getElementById('shortsShelf').style.display = 'block';
-    renderShorts(SHORTS_VIDEOS.filter(s => s.t.includes('МАЙНКРАФТ') || s.t.includes('РОБЛОКС') || s.ch === 'Компот' || s.ch === 'Поззи' || s.ch === 'EdisonPts'));
+    renderShorts(SHORTS_VIDEOS.filter(s => s.t.includes('МАЙНКРАФТ') || s.t.includes('РОБЛОКС') || s.ch === 'Компот' || s.ch === 'EdisonPts'));
     renderVideos(ALL_VIDEOS.filter(v => (v.c || '').includes('games')));
   } else if (c === 'bloggers') {
     document.getElementById('sectionTitle').textContent = '🌟 Топовые блогеры';
@@ -1317,6 +1733,7 @@ async function doSearch(q) {
   q = (q || '').trim();
   if (!q) return;
   
+  closeChannelPage();
   const input = document.getElementById('searchInput');
   input.value = q;
   document.getElementById('clearBtn').style.display = 'block';
@@ -1329,22 +1746,12 @@ async function doSearch(q) {
     return;
   }
   
-  // Поиск канала
-  let matchedChannel = findChannel(q);
-  if (!matchedChannel) {
-    matchedChannel = {
-      name: q.replace(/^./, c => c.toUpperCase()),
-      handle: '@' + q.toLowerCase().replace(/[^\w]/g, ''),
-      subs: 'Официальный канал',
-      videos: 'Официальные ролики',
-      avatar: '',
-      desc: 'Официальный канал на YouTube. Все видео, челленджи и новинки автора ' + q + '.'
-    };
-  }
+  // Поиск или создание канала (находит 100% пользователей!)
+  let matchedChannel = getOrCreateChannel(q);
   renderChannelCard(matchedChannel);
   
   const titleEl = document.getElementById('sectionTitle');
-  titleEl.textContent = matchedChannel ? ('📹 Видео канала «' + matchedChannel.name + '»') : ('🔍 Результаты поиска: ' + q);
+  titleEl.textContent = matchedChannel ? ('📹 Видео автора «' + matchedChannel.name + '»') : ('🔍 Результаты поиска: ' + q);
   
   try {
     const url = new URL(location.href);
@@ -1359,7 +1766,6 @@ async function doSearch(q) {
     shortsShelf.style.display = 'block';
     renderShorts(matchedShorts);
   } else {
-    // Показываем подборку топ-Shorts
     shortsShelf.style.display = 'block';
     renderShorts(SHORTS_VIDEOS.slice(0, 6));
   }
@@ -1369,7 +1775,6 @@ async function doSearch(q) {
   if (localResults.length) {
     renderVideos(localResults);
   } else {
-    // Если точных локальных совпадений нет, генерируем качественные видео для автора
     localResults = generateClientSmartSearchResults(q);
     renderVideos(localResults);
   }
@@ -1396,9 +1801,7 @@ async function doSearch(q) {
         renderVideos(items);
       }
     }
-  } catch(err) {
-    // В офлайн-режиме или при медленной сети уже отрисованы localResults
-  }
+  } catch(err) {}
 }
 
 function submitSearch() {
@@ -1468,7 +1871,7 @@ searchInput.addEventListener('keydown', e => {
   }
 });
 
-// Нажатие клавиш в модальном плеере Shorts (стрелки вверх/вниз для перехода между роликами)
+// Нажатие клавиш в модальном плеере Shorts
 window.addEventListener('keydown', e => {
   const modal = document.getElementById('shortsModal');
   if (modal && modal.style.display !== 'none') {
@@ -1563,24 +1966,23 @@ document.addEventListener('click', e => {
 const urlParams = new URLSearchParams(window.location.search);
 const initialVid = urlParams.get('v');
 const initialQuery = urlParams.get('q');
+const initialChannel = urlParams.get('c');
 
-// Если передан конкретный ID ролика
-if (initialVid) {
+if (initialChannel) {
+  openChannel(initialChannel);
+} else if (initialVid) {
   const found = ALL_VIDEOS.find(v => v.id === initialVid);
   if (found) {
     play(found.id, found.t, found.ch, found.avatar, found.color);
   } else {
     play(initialVid, 'YouTube Video');
   }
-}
-
-// Если передан поисковый запрос
-if (initialQuery) {
+} else if (initialQuery) {
   searchInput.value = initialQuery;
   clearBtn.style.display = 'block';
   doSearch(initialQuery);
 } else {
-  // Показываем богатую ленту разнообразных рекомендаций и Shorts (без автозапуска)
+  // Показываем богатую ленту рекомендаций и Shorts (без автозапуска)
   renderShorts(SHORTS_VIDEOS);
   renderVideos(ALL_VIDEOS);
 }
