@@ -502,10 +502,7 @@ SERVER_PORT = 12000
 
 
 def rewrite_youtube_url(url):
-    """В условиях региональных ограничений на прямые запросы к www.youtube.com
-    перенаправляет просмотр на youtube-nocookie.com (с заголовком Referer) или встроенный портал,
-    чтобы ролики открывались быстро и без ошибки 153.
-    """
+    """Перенаправляет YouTube, VK, Яндекс и Google на оптимизированные веб-порталы Люмена."""
     if not url:
         return url
     if 'youtube-nocookie.com' in url:
@@ -520,13 +517,21 @@ def rewrite_youtube_url(url):
         return 'http://127.0.0.1:%d/__youtube?q=%s' % (SERVER_PORT, m_search.group(1))
     if re.search(r'^(?:https?://)?(?:www\.|m\.)?youtube\.com(?:/.*)?$', url, re.I):
         return 'http://127.0.0.1:%d/__youtube' % SERVER_PORT
+    if re.search(r'^(?:https?://)?(?:[a-z0-9-]+\.)?vk\.(?:com|ru)(?:/.*)?$', url, re.I):
+        return 'http://127.0.0.1:%d/__vk' % SERVER_PORT
+    if re.search(r'^(?:https?://)?(?:[a-z0-9-]+\.)?(?:yandex\.(?:ru|com)|ya\.ru)(?:/.*)?$', url, re.I):
+        q_m = re.search(r'[?&](?:text|q)=([^&#]+)', url)
+        return ('http://127.0.0.1:%d/__yandex?q=%s' % (SERVER_PORT, q_m.group(1))) if q_m else ('http://127.0.0.1:%d/__yandex' % SERVER_PORT)
+    if re.search(r'^(?:https?://)?(?:[a-z0-9-]+\.)?google\.(?:com|ru)(?:/.*)?$', url, re.I):
+        q_m = re.search(r'[?&]q=([^&#]+)', url)
+        return ('http://127.0.0.1:%d/__google?q=%s' % (SERVER_PORT, q_m.group(1))) if q_m else ('http://127.0.0.1:%d/__google' % SERVER_PORT)
     return url
 
 
 class Session(threading.Thread):
     """Сеанс: одна вкладка окна браузера «Люмена»."""
 
-    def __init__(self, ws, url):
+    def __init__(self, ws, url, w=1100, h=700):
         threading.Thread.__init__(self, daemon=True)
         self.ws = ws
         self.url = url
@@ -535,7 +540,11 @@ class Session(threading.Thread):
         self.target = None
         self.alive = True
         self.paused = False
-        self.w, self.h = 1100, 700
+        try:
+            self.w = max(320, min(2560, int(w or 1100)))
+            self.h = max(240, min(1600, int(h or 700)))
+        except (ValueError, TypeError):
+            self.w, self.h = 1100, 700
         self.loading = False
         self.need_sync = False
         self.dialogs = []
@@ -1031,6 +1040,9 @@ def handle(handler):
     if not ws:
         return False
     q = urllib.parse.urlsplit(handler.path).query
-    url = (urllib.parse.parse_qs(q).get('url') or ['about:blank'])[0]
-    Session(ws, url).run()
+    params = urllib.parse.parse_qs(q)
+    url = (params.get('url') or ['about:blank'])[0]
+    w = (params.get('w') or [1100])[0]
+    h = (params.get('h') or [700])[0]
+    Session(ws, url, w=w, h=h).run()
     return True

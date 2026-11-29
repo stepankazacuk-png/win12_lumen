@@ -1068,8 +1068,9 @@ html.lite #monitor.zoom{animation:none}
   background:rgba(255,255,255,.07);border:1px solid var(--stroke);color:var(--txt-dim);transition:.16s}
 .br-mark:hover{background:rgba(255,255,255,.15);color:var(--txt)}
 .br-mark.on{border-color:var(--accent);color:var(--txt)}
-.br-stage{position:relative;flex:1;min-height:0;background:#0b1220;display:flex}
-.br-canvas, .br-frame{flex:1;width:100%;height:100%;display:block;outline:none;cursor:default;background:#fff;border:none}
+.br-stage{position:relative;flex:1;min-height:0;background:#0b1220;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.br-canvas{flex:1;width:100%;height:100%;display:block;outline:none;cursor:default;background:#0b1220;border:none;object-fit:contain}
+.br-frame{flex:1;width:100%;height:100%;display:block;outline:none;cursor:default;background:#fff;border:none}
 .br-state{position:absolute;inset:0;display:none;place-items:center;gap:10px;flex-direction:column;text-align:center;
   padding:26px;background:rgba(8,12,24,.94);color:var(--txt);font-size:12.5px;z-index:2}
 .br-state.on{display:flex;align-items:center;justify-content:center}

@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ВКонтакте | Добро пожаловать</title>
+<style>
+:root {
+  --vk-bg: #0f0f10;
+  --vk-card: #19191a;
+  --vk-card-hover: #222224;
+  --vk-card-border: #29292b;
+  --vk-blue: #0077ff;
+  --vk-blue-hover: #0066dd;
+  --vk-blue-soft: rgba(0, 119, 255, 0.15);
+  --vk-txt: #e1e3e6;
+  --vk-sub: #939699;
+  --vk-dim: #65676b;
+  --vk-red: #ff3347;
+  --vk-header: #19191a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--vk-bg);
+  color: var(--vk-txt);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+button, input, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+}
+
+/* ШАПКА */
+.vk-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 52px;
+  background: var(--vk-header);
+  border-bottom: 1px solid var(--vk-card-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  gap: 16px;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 200px;
+}
+.vk-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #fff;
+  font-weight: 700;
+  font-size: 17px;
+  cursor: pointer;
+}
+.vk-logo svg {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+.header-search {
+  position: relative;
+  flex: 1;
+  max-width: 440px;
+}
+.header-search input {
+  width: 100%;
+  height: 36px;
+  padding: 0 14px 0 38px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid transparent;
+  color: #fff;
+  font-size: 13.5px;
+  outline: none;
+  transition: all 0.2s;
+}
+.header-search input:focus {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--vk-blue);
+}
+.header-search svg {
+  position: absolute;
+  left: 12px;
+  top: 9px;
+  width: 17px;
+  height: 17px;
+  fill: var(--vk-sub);
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--vk-sub);
+  transition: all 0.15s;
+  position: relative;
+}
+.header-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.header-btn svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+}
+.badge-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vk-blue);
+}
+.user-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--vk-txt);
+  transition: background 0.15s;
+}
+.user-pill:hover { background: rgba(255, 255, 255, 0.1); }
+.user-avatar-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0077ff, #70b0ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  color: #fff;
+  overflow: hidden;
+}
+.ext-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 18px;
+  background: var(--vk-blue-soft);
+  color: var(--vk-blue);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.ext-btn:hover {
+  background: var(--vk-blue);
+  color: #fff;
+}
+
+/* КОНТЕЙНЕР СИСТЕМЫ */
+.main-wrap {
+  display: flex;
+  max-width: 1140px;
+  width: 100%;
+  margin: 18px auto;
+  padding: 0 16px;
+  gap: 20px;
+  flex: 1;
+}
+
+/* ЛЕВОЕ МЕНЮ */
+.vk-sidebar {
+  width: 190px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--vk-txt);
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all 0.15s;
+  user-select: none;
+}
+.nav-item:hover { background: rgba(255, 255, 255, 0.06); }
+.nav-item.active {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-weight: 600;
+}
+.nav-item svg {
+  width: 20px;
+  height: 20px;
+  fill: var(--vk-sub);
+  flex-shrink: 0;
+}
+.nav-item.active svg { fill: var(--vk-blue); }
+.nav-badge {
+  margin-left: auto;
+  background: var(--vk-blue);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+.sidebar-sep {
+  height: 1px;
+  background: var(--vk-card-border);
+  margin: 8px 0;
+}
+
+/* ЦЕНТРАЛЬНАЯ КОЛОНКА */
+.feed-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ПРАВАЯ КОЛОНКА */
+.right-col {
+  width: 260px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+@media (max-width: 900px) {
+  .right-col { display: none; }
+}
+@media (max-width: 650px) {
+  .vk-sidebar { display: none; }
+}
+
+/* КАРТОЧКА */
+.card {
+  background: var(--vk-card);
+  border: 1px solid var(--vk-card-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* ИСТОРИИ */
+.stories-bar {
+  display: flex;
+  gap: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.stories-bar::-webkit-scrollbar { display: none; }
+.story-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  width: 64px;
+}
+.story-ring {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  padding: 2.5px;
+  background: linear-gradient(135deg, #0077ff, #ff3347);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s;
+}
+.story-item:hover .story-ring { transform: scale(1.06); }
+.story-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #333;
+  border: 2px solid var(--vk-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: #fff;
+  overflow: hidden;
+}
+.story-name {
+  font-size: 11.5px;
+  color: var(--vk-sub);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+/* СОЗДАНИЕ ЗАПИСИ */
+.create-post {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.create-post-top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.create-post-input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 20px;
+  padding: 10px 16px;
+  color: #fff;
+  font-size: 13.5px;
+  outline: none;
+  border: 1px solid transparent;
+  cursor: text;
+  transition: all 0.2s;
+}
+.create-post-input:focus {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--vk-blue);
+}
+.create-post-bot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--vk-card-border);
+  padding-top: 10px;
+}
+.create-post-tools {
+  display: flex;
+  gap: 8px;
+}
+.tool-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  color: var(--vk-sub);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tool-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.tool-btn svg { width: 17px; height: 17px; fill: currentColor; }
+.post-send-btn {
+  padding: 6px 18px;
+  border-radius: 16px;
+  background: var(--vk-blue);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.post-send-btn:hover { background: var(--vk-blue-hover); }
+
+/* ПОСТ В ЛЕНТЕ */
+.post {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+.post-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.post-author-av {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #2a2a2c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  color: #fff;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.post-author-av img { width: 100%; height: 100%; object-fit: cover; }
+.post-author-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+.post-author-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.post-author-name:hover { text-decoration: underline; }
+.verified-icon {
+  width: 14px;
+  height: 14px;
+  fill: var(--vk-blue);
+  display: inline-block;
+}
+.post-date {
+  font-size: 12px;
+  color: var(--vk-sub);
+}
+.post-text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--vk-txt);
+  white-space: pre-line;
+}
+.post-media {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  background: #111;
+  max-height: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.post-media img {
+  width: 100%;
+  height: auto;
+  max-height: 480px;
+  object-fit: cover;
+  display: block;
+}
+.post-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--vk-card-border);
+  padding-top: 12px;
+}
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--vk-sub);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+.action-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.action-btn.liked {
+  background: rgba(255, 51, 71, 0.15);
+  color: var(--vk-red);
+}
+.action-btn svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+.post-views {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--vk-dim);
+}
+.post-views svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+/* ВИДЖЕТЫ СПРАВА */
+.widget {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.widget-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.widget-link {
+  font-size: 12.5px;
+  color: var(--vk-blue);
+  text-decoration: none;
+  cursor: pointer;
+}
+.widget-link:hover { text-decoration: underline; }
+.mini-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mini-user-info { flex: 1; min-width: 0; }
+.mini-user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-user-sub {
+  font-size: 11.5px;
+  color: var(--vk-sub);
+}
+.mini-add-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--vk-blue-soft);
+  color: var(--vk-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.mini-add-btn:hover {
+  background: var(--vk-blue);
+  color: #fff;
+}
+
+/* МУЗЫКАЛЬНЫЙ МИНИ-ПЛЕЕР */
+.music-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.music-track:hover { background: rgba(255, 255, 255, 0.06); }
+.music-cover {
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #2b5876, #4e4376);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  flex-shrink: 0;
+}
+.music-info { flex: 1; min-width: 0; }
+.music-title { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-artist { font-size: 11.5px; color: var(--vk-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-play-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  cursor: pointer;
+}
+.music-play-btn:hover { background: var(--vk-blue); }
+
+/* ВКЛАДКИ РАЗДЕЛОВ */
+.section-view { display: none; }
+.section-view.active { display: flex; flex-direction: column; gap: 16px; }
+
+/* ПРОФИЛЬ */
+.profile-cover {
+  height: 160px;
+  background: linear-gradient(135deg, #0077ff 0%, #60a5fa 100%);
+  position: relative;
+}
+.profile-header {
+  padding: 0 20px 20px;
+  position: relative;
+  display: flex;
+  gap: 20px;
+  align-items: flex-end;
+  margin-top: -50px;
+}
+.profile-big-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  border: 4px solid var(--vk-card);
+  background: #0077ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+}
+.profile-meta-info {
+  flex: 1;
+  padding-bottom: 6px;
+}
+.profile-name { font-size: 22px; font-weight: 800; color: #fff; }
+.profile-status { font-size: 13.5px; color: var(--vk-sub); margin-top: 2px; }
+.profile-counters {
+  display: flex;
+  gap: 24px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--vk-card-border);
+}
+.counter-box {
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+.counter-val { font-size: 17px; font-weight: 700; color: var(--vk-blue); }
+.counter-label { font-size: 12px; color: var(--vk-sub); }
+
+/* ЧАТ / МЕССЕНДЖЕР */
+.chat-window {
+  display: flex;
+  flex-direction: column;
+  height: 520px;
+}
+.chat-head {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--vk-card-border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.chat-messages {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chat-msg {
+  max-width: 70%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.chat-msg.incoming {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.08);
+  border-bottom-left-radius: 4px;
+}
+.chat-msg.outgoing {
+  align-self: flex-end;
+  background: var(--vk-blue);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.chat-input-row {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--vk-card-border);
+}
+.chat-input-row input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 18px;
+  padding: 8px 16px;
+  color: #fff;
+  outline: none;
+}
+</style>
+</head>
+<body>
+
+<!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+<header class="vk-header">
+  <div class="header-left">
+    <a class="vk-logo" onclick="switchTab('feed')">
+      <!-- Официальный логотип VK -->
+      <svg viewBox="0 0 48 48" fill="none">
+        <rect width="48" height="48" rx="12" fill="#0077FF"/>
+        <path d="M25.7 34C15.8 34 10.2 27.2 10 16H14.9C15.1 24.2 18.7 27.7 21.6 28.4V16H26.2V23.1C29 22.8 31.9 19.6 32.9 16H37.5C36.7 20.4 33.5 23.6 31.2 24.9C33.5 26 37.1 28.7 38.5 34H33.4C32.3 30.5 29.5 27.8 26.2 27.5V34H25.7Z" fill="white"/>
+      </svg>
+      <span>ВКонтакте</span>
+    </a>
+  </div>
+
+  <div class="header-search">
+    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    <input id="vkSearch" placeholder="Поиск ВКонтакте (новости, люди, сообщества)..." oninput="filterFeed(this.value)">
+  </div>
+
+  <div class="header-right">
+    <div class="header-btn" title="Уведомления">
+      <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg>
+      <span class="badge-dot"></span>
+    </div>
+    <div class="header-btn" title="Музыка" onclick="switchTab('music')">
+      <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+    </div>
+    <a class="user-pill" onclick="switchTab('profile')" title="Моя страница">
+      <div class="user-avatar-sm">С</div>
+      <span style="font-size:13px;font-weight:600">Степан</span>
+    </a>
+    <a class="ext-btn" href="https://vk.com/" target="_blank" title="Открыть официальный сайт vk.com в новой вкладке">
+      <span>vk.com</span>
+      <svg style="width:13px;height:13px;fill:currentColor" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
+    </a>
+  </div>
+</header>
+
+<div class="main-wrap">
+  <!-- ЛЕВАЯ КОЛОНКА МЕНЮ -->
+  <aside class="vk-sidebar">
+    <div class="nav-item" data-tab="profile" onclick="switchTab('profile')">
+      <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      <span>Моя страница</span>
+    </div>
+    <div class="nav-item active" data-tab="feed" onclick="switchTab('feed')">
+      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+      <span>Новости</span>
+      <span class="nav-badge">12</span>
+    </div>
+    <div class="nav-item" data-tab="messenger" onclick="switchTab('messenger')">
+      <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>
+      <span>Мессенджер</span>
+      <span class="nav-badge">3</span>
+    </div>
+    <div class="nav-item" data-tab="friends" onclick="switchTab('friends')">
+      <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      <span>Друзья</span>
+    </div>
+    <div class="nav-item" data-tab="groups" onclick="switchTab('groups')">
+      <svg viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+      <span>Сообщества</span>
+    </div>
+    <div class="nav-item" data-tab="music" onclick="switchTab('music')">
+      <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+      <span>Музыка</span>
+    </div>
+    <div class="nav-item" onclick="window.open('youtube.html', '_self')">
+      <svg viewBox="0 0 24 24"><path d="M10 8.64L15.27 12 10 15.36V8.64M8 5v14l11-7L8 5z"/></svg>
+      <span>Видео (YouTube)</span>
+    </div>
+    <div class="sidebar-sep"></div>
+    <div class="nav-item" onclick="alert('Закладки: сохранено 18 публикаций и 5 статей.')">
+      <svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+      <span>Закладки</span>
+    </div>
+  </aside>
+
+  <!-- ЦЕНТРАЛЬНАЯ ЛЕНТА -->
+  <main class="feed-col">
+
+    <!-- РАЗДЕЛ: НОВОСТИ -->
+    <section class="section-view active" id="view-feed">
+      <!-- ИСТОРИИ -->
+      <div class="card stories-bar">
+        <div class="story-item" onclick="alert('История Степана: «Работаю в веб-ОС Люмен 1.4!»')">
+          <div class="story-ring" style="background:var(--vk-blue)">
+            <div class="story-avatar">+</div>
+          </div>
+          <div class="story-name">История</div>
+        </div>
+        <div class="story-item" onclick="openStory('Хабр', 'Компьютерные технологии 2026')">
+          <div class="story-ring"><div class="story-avatar">Х</div></div>
+          <div class="story-name">Хабр</div>
+        </div>
+        <div class="story-item" onclick="openStory('Люмен ОС', 'Новый релиз версии 1.4')">
+          <div class="story-ring"><div class="story-avatar">Л</div></div>
+          <div class="story-name">Люмен ОС</div>
+        </div>
+        <div class="story-item" onclick="openStory('Киномания', 'Новые трейлеры осени')">
+          <div class="story-ring"><div class="story-avatar">К</div></div>
+          <div class="story-name">Кино</div>
+        </div>
+        <div class="story-item" onclick="openStory('IT Мемы', 'Когда продакшен не упал в пятницу')">
+          <div class="story-ring"><div class="story-avatar">М</div></div>
+          <div class="story-name">Мемы</div>
+        </div>
+        <div class="story-item" onclick="openStory('Музыка', 'Топ 100 треков недели')">
+          <div class="story-ring"><div class="story-avatar">🎵</div></div>
+          <div class="story-name">Музыка</div>
+        </div>
+      </div>
+
+      <!-- СОЗДАТЬ ЗАПИСЬ -->
+      <div class="card create-post">
+        <div class="create-post-top">
+          <div class="post-author-av" style="background:#0077ff">С</div>
+          <input class="create-post-input" id="postInput" placeholder="Что у вас нового, Степан?">
+        </div>
+        <div class="create-post-bot">
+          <div class="create-post-tools">
+            <button class="tool-btn" onclick="addPhotoToDraft()">
+              <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+              <span>Фото</span>
+            </button>
+            <button class="tool-btn" onclick="alert('Прикрепление аудио: выбрана песня')">
+              <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+              <span>Музыка</span>
+            </button>
+            <button class="tool-btn" onclick="alert('Опрос создан')">
+              <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+              <span>Опрос</span>
+            </button>
+          </div>
+          <button class="post-send-btn" onclick="publishPost()">Опубликовать</button>
+        </div>
+      </div>
+
+      <!-- СПИСОК ПОСТОВ -->
+      <div id="postsList" style="display:flex;flex-direction:column;gap:16px"></div>
+    </section>
+
+    <!-- РАЗДЕЛ: МОЯ СТРАНИЦА -->
+    <section class="section-view" id="view-profile">
+      <div class="card" style="overflow:hidden">
+        <div class="profile-cover"></div>
+        <div class="profile-header">
+          <div class="profile-big-avatar">С</div>
+          <div class="profile-meta-info">
+            <div class="profile-name">Степан Кузнецов <svg class="verified-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div>
+            <div class="profile-status">В сети • Операционная система Люмен 1.4</div>
+          </div>
+        </div>
+        <div class="profile-counters">
+          <div class="counter-box" onclick="switchTab('friends')">
+            <span class="counter-val">248</span>
+            <span class="counter-label">друзей</span>
+          </div>
+          <div class="counter-box" onclick="switchTab('groups')">
+            <span class="counter-val">52</span>
+            <span class="counter-label">подписки</span>
+          </div>
+          <div class="counter-box" onclick="alert('Фотографии: 42 альбома')">
+            <span class="counter-val">128</span>
+            <span class="counter-label">фотографий</span>
+          </div>
+          <div class="counter-box" onclick="switchTab('music')">
+            <span class="counter-val">340</span>
+            <span class="counter-label">аудиозаписей</span>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="padding:16px">
+        <h3 style="margin-bottom:12px;font-size:16px">О себе</h3>
+        <p style="color:var(--vk-sub);line-height:1.6">
+          Пользователь и разработчик веб-ОС Люмен. Люблю быстрый код, чистый дизайн и современные веб-технологии.
+        </p>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ: МЕССЕНДЖЕР -->
+    <section class="section-view" id="view-messenger">
+      <div class="card chat-window">
+        <div class="chat-head">
+          <div class="post-author-av" style="background:#10b981">А</div>
+          <div>
+            <div style="font-weight:700">Алексей Смирнов</div>
+            <div style="font-size:12px;color:var(--vk-sub)">был в сети 5 минут назад</div>
+          </div>
+        </div>
+        <div class="chat-messages" id="chatMsgs">
+          <div class="chat-msg incoming">Привет, Степан! Как продвигается разработка Люмен 1.4?</div>
+          <div class="chat-msg outgoing">Привет! Всё супер, только что настроили YouTube, ВКонтакте и Яндекс!</div>
+          <div class="chat-msg incoming">Ого, круто! Теперь можно слушать музыку и читать ленту прямо в веб-ОС 🔥</div>
+        </div>
+        <div class="chat-input-row">
+          <input id="chatInput" placeholder="Напишите сообщение..." onkeydown="if(event.key==='Enter')sendChatMsg()">
+          <button class="post-send-btn" onclick="sendChatMsg()">Отправить</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ: МУЗЫКА -->
+    <section class="section-view" id="view-music">
+      <div class="card" style="padding:16px">
+        <h2 style="font-size:18px;margin-bottom:14px">Музыка ВКонтакте</h2>
+        <div id="musicPlaylist" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+    </section>
+
+    <!-- РАЗДЕЛ: ДРУЗЬЯ И СООБЩЕСТВА -->
+    <section class="section-view" id="view-friends">
+      <div class="card" style="padding:16px">
+        <h2 style="font-size:18px;margin-bottom:14px">Мои друзья (248)</h2>
+        <div id="friendsList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px"></div>
+      </div>
+    </section>
+    <section class="section-view" id="view-groups">
+      <div class="card" style="padding:16px">
+        <h2 style="font-size:18px;margin-bottom:14px">Сообщества (52)</h2>
+        <div id="groupsList" style="display:flex;flex-direction:column;gap:12px"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ПРАВАЯ КОЛОНКА -->
+  <aside class="right-col">
+    <!-- ВИДЖЕТ: РЕКОМЕНДУЕМЫЕ ДРУЗЬЯ -->
+    <div class="card widget">
+      <div class="widget-title">
+        <span>Возможные друзья</span>
+        <a class="widget-link" onclick="switchTab('friends')">Все</a>
+      </div>
+      <div class="mini-user">
+        <div class="post-author-av" style="background:#e11d48">Е</div>
+        <div class="mini-user-info">
+          <div class="mini-user-name">Елена Васильева</div>
+          <div class="mini-user-sub">14 общих друзей</div>
+        </div>
+        <button class="mini-add-btn" title="Добавить в друзья" onclick="this.textContent='✓';this.style.background='#10b981'">+</button>
+      </div>
+      <div class="mini-user">
+        <div class="post-author-av" style="background:#8b5cf6">Д</div>
+        <div class="mini-user-info">
+          <div class="mini-user-name">Дмитрий Романов</div>
+          <div class="mini-user-sub">8 общих друзей</div>
+        </div>
+        <button class="mini-add-btn" title="Добавить в друзья" onclick="this.textContent='✓';this.style.background='#10b981'">+</button>
+      </div>
+      <div class="mini-user">
+        <div class="post-author-av" style="background:#0284c7">О</div>
+        <div class="mini-user-info">
+          <div class="mini-user-name">Ольга Соколова</div>
+          <div class="mini-user-sub">23 общих друга</div>
+        </div>
+        <button class="mini-add-btn" title="Добавить в друзья" onclick="this.textContent='✓';this.style.background='#10b981'">+</button>
+      </div>
+    </div>
+
+    <!-- ВИДЖЕТ: МУЗЫКАЛЬНЫЙ МИНИ-ПЛЕЕР -->
+    <div class="card widget">
+      <div class="widget-title">
+        <span>Сейчас играет</span>
+        <a class="widget-link" onclick="switchTab('music')">Открыть</a>
+      </div>
+      <div class="music-track" onclick="togglePlayMusic()">
+        <div class="music-cover">▶</div>
+        <div class="music-info">
+          <div class="music-title" id="nowPlayingTitle">Космос внутри нас</div>
+          <div class="music-artist" id="nowPlayingArtist">Люмен Саунд</div>
+        </div>
+        <button class="music-play-btn" id="nowPlayingBtn">▶</button>
+      </div>
+    </div>
+
+    <!-- ПОДВАЛ -->
+    <div style="font-size:12px;color:var(--vk-dim);padding:0 8px;line-height:1.6">
+      ВКонтакте для Люмен ОС © 2026<br>
+      <a href="https://vk.com/about" target="_blank" style="color:var(--vk-dim);text-decoration:none">О компании</a> • 
+      <a href="https://vk.com/terms" target="_blank" style="color:var(--vk-dim);text-decoration:none">Правила</a> • 
+      <a href="https://vk.com/" target="_blank" style="color:var(--vk-blue);text-decoration:none">Официальный сайт ↗</a>
+    </div>
+  </aside>
+</div>
+
+<script>
+// Начальные посты ленты
+const INITIAL_POSTS = [
+  {
+    id: 1,
+    author: 'Люмен ОС',
+    verified: true,
+    avatarBg: '#0284c7',
+    avatarText: 'Л',
+    date: 'сегодня в 18:45',
+    text: '🚀 Встречайте Люмен 1.4! В новой версии операционной системы полностью обновлены веб-приложения: встроенный плеер YouTube с поддержкой каналов и Shorts, портал ВКонтакте с музыкой и новостями, и быстрый поиск Яндекс!\n\nДелитесь впечатлениями в комментариях!',
+    img: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="%230f172a"/><stop offset="50%" stop-color="%231e293b"/><stop offset="100%" stop-color="%230284c7"/></linearGradient></defs><rect width="800" height="450" fill="url(%23g)"/><circle cx="400" cy="200" r="110" fill="%2338bdf8" opacity="0.25"/><text x="400" y="215" fill="%23ffffff" font-family="sans-serif" font-size="34" font-weight="bold" text-anchor="middle">Люмен ОС 1.4</text><text x="400" y="260" fill="%2394a3b8" font-family="sans-serif" font-size="18" text-anchor="middle">Инновационная веб-система</text></svg>',
+    likes: 1420,
+    comments: 86,
+    reposts: 214,
+    views: '18.4K',
+    liked: false
+  },
+  {
+    id: 2,
+    author: 'Хабр',
+    verified: true,
+    avatarBg: '#3388ff',
+    avatarText: 'Х',
+    date: 'сегодня в 16:20',
+    text: 'Как запустить полноценную операционную систему прямо в браузере: история архитектуры Люмен ОС, работа с виртуальной файловой системой VFS и перехват сетевых вызовов.\n\nЧитайте подробный разбор в нашей новой статье!',
+    img: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="gh" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="%231e1b4b"/><stop offset="100%" stop-color="%234338ca"/></linearGradient></defs><rect width="800" height="450" fill="url(%23gh)"/><text x="400" y="210" fill="%23ffffff" font-family="sans-serif" font-size="30" font-weight="bold" text-anchor="middle">Хабр • Архитектура Люмен</text><text x="400" y="255" fill="%23a5b4fc" font-family="sans-serif" font-size="17" text-anchor="middle">Разбор веб-технологий и VFS</text></svg>',
+    likes: 854,
+    comments: 42,
+    reposts: 95,
+    views: '12.1K',
+    liked: false
+  },
+  {
+    id: 3,
+    author: 'IT Мемы & Юмор',
+    verified: false,
+    avatarBg: '#f59e0b',
+    avatarText: 'М',
+    date: 'сегодня в 14:10',
+    text: 'Когда наконец-то починил все сайты в браузере, исправил растянутые картинки и всё заработало с первого раза 😄💻',
+    img: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="gm" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="%2378350f"/><stop offset="100%" stop-color="%23d97706"/></linearGradient></defs><rect width="800" height="450" fill="url(%23gm)"/><circle cx="400" cy="180" r="70" fill="%23fef3c7" opacity="0.3"/><text x="400" y="195" fill="%23ffffff" font-family="sans-serif" font-size="54" text-anchor="middle">😎🚀</text><text x="400" y="260" fill="%23ffffff" font-family="sans-serif" font-size="22" font-weight="bold" text-anchor="middle">Когда всё работает без ошибок!</text></svg>',
+    likes: 2190,
+    comments: 112,
+    reposts: 420,
+    views: '29.7K',
+    liked: true
+  }
+];
+
+// Музыкальные треки
+const TRACKS = [
+  { id: 1, title: 'Космос внутри нас', artist: 'Люмен Саунд', dur: '3:24', freq: 440 },
+  { id: 2, title: 'Свет неоновых витрин', artist: 'Электроника 2026', dur: '2:58', freq: 523 },
+  { id: 3, title: 'Цифровой горизонт', artist: 'Кибер Синтез', dur: '4:12', freq: 330 },
+  { id: 4, title: 'Полночный код', artist: 'Lo-Fi Chill', dur: '3:45', freq: 392 },
+  { id: 5, title: 'Вдохновение', artist: 'Фортепиано & Струнные', dur: '3:10', freq: 587 }
+];
+
+let posts = [];
+try {
+  const saved = localStorage.getItem('lumen.vk.posts');
+  posts = saved ? JSON.parse(saved) : INITIAL_POSTS;
+} catch(e) {
+  posts = INITIAL_POSTS;
+}
+
+// Рендер постов
+function renderPosts(items) {
+  const c = document.getElementById('postsList');
+  if (!items || !items.length) {
+    c.innerHTML = '<div class="card" style="padding:32px;text-align:center;color:var(--vk-sub)">По вашему запросу ничего не найдено</div>';
+    return;
+  }
+  c.innerHTML = items.map(p => `
+    <article class="card post" id="post-${p.id}">
+      <div class="post-head">
+        <div class="post-author-av" style="background:${p.avatarBg || '#0077ff'}">${p.avatarText || 'В'}</div>
+        <div class="post-author-info">
+          <div class="post-author-name">
+            <span>${p.author}</span>
+            ${p.verified ? '<svg class="verified-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>' : ''}
+          </div>
+          <div class="post-date">${p.date}</div>
+        </div>
+      </div>
+      <div class="post-text">${escapeHtml(p.text)}</div>
+      ${p.img ? `<div class="post-media"><img src="${p.img}" alt="Медиа"></div>` : ''}
+      <div class="post-actions">
+        <button class="action-btn ${p.liked ? 'liked' : ''}" onclick="toggleLike(${p.id})">
+          <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span class="like-cnt">${p.likes}</span>
+        </button>
+        <button class="action-btn" onclick="alert('Комментарии к записи')">
+          <svg viewBox="0 0 24 24"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18zM18 14H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+          <span>${p.comments}</span>
+        </button>
+        <button class="action-btn" onclick="alert('Ссылка скопирована в буфер обмена')">
+          <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+          <span>${p.reposts}</span>
+        </button>
+        <div class="post-views">
+          <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+          <span>${p.views}</span>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function toggleLike(id) {
+  const p = posts.find(x => x.id === id);
+  if (!p) return;
+  p.liked = !p.liked;
+  p.likes += p.liked ? 1 : -1;
+  try { localStorage.setItem('lumen.vk.posts', JSON.stringify(posts)); } catch(e){}
+  renderPosts(posts);
+}
+
+function publishPost() {
+  const inp = document.getElementById('postInput');
+  const txt = (inp.value || '').trim();
+  if (!txt) return;
+  const newPost = {
+    id: Date.now(),
+    author: 'Степан Кузнецов',
+    verified: false,
+    avatarBg: '#0077ff',
+    avatarText: 'С',
+    date: 'только что',
+    text: txt,
+    img: currentDraftPhoto || null,
+    likes: 0,
+    comments: 0,
+    reposts: 0,
+    views: '1',
+    liked: false
+  };
+  posts.unshift(newPost);
+  try { localStorage.setItem('lumen.vk.posts', JSON.stringify(posts)); } catch(e){}
+  inp.value = '';
+  currentDraftPhoto = null;
+  renderPosts(posts);
+}
+
+let currentDraftPhoto = null;
+function addPhotoToDraft() {
+  currentDraftPhoto = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><defs><linearGradient id="gp" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="%230284c7"/><stop offset="100%" stop-color="%2338bdf8"/></linearGradient></defs><rect width="800" height="450" fill="url(%23gp)"/><text x="400" y="235" fill="%23ffffff" font-family="sans-serif" font-size="28" font-weight="bold" text-anchor="middle">Фотография из Люмен ОС</text></svg>';
+  alert('Фото прикреплено к записи!');
+}
+
+function filterFeed(q) {
+  const s = (q || '').toLowerCase().trim();
+  if (!s) { renderPosts(posts); return; }
+  const filtered = posts.filter(p => (p.author || '').toLowerCase().includes(s) || (p.text || '').toLowerCase().includes(s));
+  renderPosts(filtered);
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.nav-item').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  document.querySelectorAll('.section-view').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('view-' + tab);
+  if (target) target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openStory(author, title) {
+  alert('Просмотр истории «' + author + '»:\n' + title);
+}
+
+// ЧАТ
+function sendChatMsg() {
+  const inp = document.getElementById('chatInput');
+  const txt = (inp.value || '').trim();
+  if (!txt) return;
+  const c = document.getElementById('chatMsgs');
+  const div = document.createElement('div');
+  div.className = 'chat-msg outgoing';
+  div.textContent = txt;
+  c.appendChild(div);
+  inp.value = '';
+  c.scrollTop = c.scrollHeight;
+  setTimeout(() => {
+    const reply = document.createElement('div');
+    reply.className = 'chat-msg incoming';
+    reply.textContent = 'Здорово! Спасибо за ответ 👍';
+    c.appendChild(reply);
+    c.scrollTop = c.scrollHeight;
+  }, 1000);
+}
+
+// МУЗЫКА
+let audioCtx = null;
+let currentOsc = null;
+let isPlaying = false;
+let currentTrackIdx = 0;
+
+function togglePlayMusic(idx) {
+  if (idx !== undefined) currentTrackIdx = idx;
+  const track = TRACKS[currentTrackIdx];
+  const btn = document.getElementById('nowPlayingBtn');
+  const title = document.getElementById('nowPlayingTitle');
+  const artist = document.getElementById('nowPlayingArtist');
+  title.textContent = track.title;
+  artist.textContent = track.artist;
+
+  if (isPlaying) {
+    if (currentOsc) { try { currentOsc.stop(); } catch(e){} currentOsc = null; }
+    isPlaying = false;
+    btn.textContent = '▶';
+  } else {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(track.freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      currentOsc = osc;
+      isPlaying = true;
+      btn.textContent = '⏸';
+    } catch(e) {
+      btn.textContent = '⏸';
+      isPlaying = true;
+    }
+  }
+  renderPlaylist();
+}
+
+function renderPlaylist() {
+  const c = document.getElementById('musicPlaylist');
+  if (!c) return;
+  c.innerHTML = TRACKS.map((t, i) => `
+    <div class="music-track" onclick="togglePlayMusic(${i})">
+      <div class="music-cover" style="background:${i === currentTrackIdx && isPlaying ? 'var(--vk-blue)' : ''}">
+        ${i === currentTrackIdx && isPlaying ? '⏸' : '▶'}
+      </div>
+      <div class="music-info">
+        <div class="music-title" style="${i === currentTrackIdx ? 'color:var(--vk-blue)' : ''}">${t.title}</div>
+        <div class="music-artist">${t.artist}</div>
+      </div>
+      <span style="font-size:12px;color:var(--vk-sub)">${t.dur}</span>
+    </div>
+  `).join('');
+}
+
+// ДРУЗЬЯ И СООБЩЕСТВА
+function renderFriends() {
+  const list = [
+    { name: 'Алексей Смирнов', sub: 'В сети', bg: '#10b981', l: 'А' },
+    { name: 'Елена Васильева', sub: 'была 2 часа назад', bg: '#e11d48', l: 'Е' },
+    { name: 'Дмитрий Романов', sub: 'В сети', bg: '#8b5cf6', l: 'Д' },
+    { name: 'Ольга Соколова', sub: 'была вчера', bg: '#0284c7', l: 'О' },
+    { name: 'Михаил Ковалёв', sub: 'В сети', bg: '#f59e0b', l: 'М' },
+    { name: 'Анна Павлова', sub: 'была 15 минут назад', bg: '#ec4899', l: 'А' },
+  ];
+  const c = document.getElementById('friendsList');
+  if (!c) return;
+  c.innerHTML = list.map(f => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;background:rgba(255,255,255,0.04)">
+      <div class="post-author-av" style="background:${f.bg}">${f.l}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:600;font-size:13.5px;color:#fff">${f.name}</div>
+        <div style="font-size:11.5px;color:${f.sub === 'В сети' ? '#10b981' : 'var(--vk-sub)'}">${f.sub}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderGroups() {
+  const groups = [
+    { name: 'Люмен ОС — Официальное сообщество', members: '142 800 участников', bg: '#0284c7', l: 'Л' },
+    { name: 'Хабр (Habr)', members: '1 250 000 участников', bg: '#3388ff', l: 'Х' },
+    { name: 'Киномания', members: '3 840 000 участников', bg: '#ef4444', l: 'К' },
+    { name: 'IT Мемы & Код', members: '940 000 участников', bg: '#f59e0b', l: 'М' },
+  ];
+  const c = document.getElementById('groupsList');
+  if (!c) return;
+  c.innerHTML = groups.map(g => `
+    <div style="display:flex;align-items:center;gap:14px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.04)">
+      <div class="post-author-av" style="background:${g.bg};width:48px;height:48px;font-size:18px">${g.l}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:14.5px;color:#fff">${g.name}</div>
+        <div style="font-size:12.5px;color:var(--vk-sub)">${g.members}</div>
+      </div>
+      <button class="post-send-btn" style="background:rgba(255,255,255,0.1);color:#fff" onclick="this.textContent='Вы подписаны';this.style.background='var(--vk-blue)'">Подписаться</button>
+    </div>
+  `).join('');
+}
+
+// Старт
+renderPosts(posts);
+renderPlaylist();
+renderFriends();
+renderGroups();
+</script>
+</body>
+</html>

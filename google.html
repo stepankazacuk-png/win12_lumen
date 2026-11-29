@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google</title>
+<style>
+:root {
+  --bg: #202124;
+  --card: #303134;
+  --card-border: #3c4043;
+  --txt: #e8eaed;
+  --txt-sub: #9aa0a6;
+  --blue: #8ab4f8;
+  --btn-bg: #303134;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  height: 60px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  font-size: 13.5px;
+}
+header a {
+  color: var(--txt);
+  text-decoration: none;
+  cursor: pointer;
+}
+header a:hover { text-decoration: underline; }
+.apps-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  fill: var(--txt);
+}
+.apps-icon:hover { background: rgba(255, 255, 255, 0.08); }
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #1a73e8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+}
+.ext-btn {
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: rgba(138, 180, 248, 0.15);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ext-btn:hover { background: var(--blue); color: #000; }
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px 20px;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ЛОГОТИП GOOGLE */
+.logo-wrap {
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+.google-logo {
+  font-size: 82px;
+  font-weight: 700;
+  letter-spacing: -2.5px;
+  font-family: 'Product Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+}
+.g-b1 { color: #4285f4; }
+.g-r1 { color: #ea4335; }
+.g-y1 { color: #fbbc05; }
+.g-b2 { color: #4285f4; }
+.g-g1 { color: #34a853; }
+.g-r2 { color: #ea4335; }
+
+/* ПОИСКОВАЯ СТРОКА */
+.search-form {
+  width: 100%;
+  max-width: 584px;
+  display: flex;
+  align-items: center;
+  background: #202124;
+  border: 1px solid var(--card-border);
+  border-radius: 24px;
+  padding: 0 16px;
+  height: 46px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.28);
+  transition: all 0.2s;
+}
+.search-form:hover, .search-form:focus-within {
+  background: var(--card);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+  border-color: transparent;
+}
+.search-icon {
+  width: 20px;
+  height: 20px;
+  fill: var(--txt-sub);
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+.search-input {
+  flex: 1;
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 15px;
+  outline: none;
+}
+.search-clear {
+  color: var(--txt-sub);
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+.search-clear:hover { color: #fff; }
+
+.search-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 28px;
+}
+.btn {
+  background: var(--btn-bg);
+  border: 1px solid transparent;
+  color: var(--txt);
+  padding: 0 18px;
+  height: 36px;
+  border-radius: 4px;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn:hover {
+  border-color: #5f6368;
+  color: #fff;
+}
+
+/* ЯЗЫКИ */
+.languages {
+  margin-top: 26px;
+  font-size: 12.5px;
+  color: var(--txt-sub);
+}
+.languages a {
+  color: var(--blue);
+  text-decoration: none;
+  margin: 0 4px;
+}
+.languages a:hover { text-decoration: underline; }
+
+/* РЕЗУЛЬТАТЫ */
+.results-view {
+  display: none;
+  width: 100%;
+  max-width: 680px;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 20px;
+}
+.results-view.active { display: flex; }
+.res-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.res-url {
+  font-size: 12px;
+  color: #bdc1c6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.res-title {
+  font-size: 19px;
+  color: var(--blue);
+  cursor: pointer;
+  text-decoration: none;
+}
+.res-title:hover { text-decoration: underline; }
+.res-snippet {
+  font-size: 13.5px;
+  color: #bdc1c6;
+  line-height: 1.5;
+}
+
+footer {
+  background: #171717;
+  color: var(--txt-sub);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+}
+.footer-row {
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.footer-row:first-child { border-bottom: 1px solid #212327; }
+.footer-row a { color: var(--txt-sub); text-decoration: none; }
+.footer-row a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <a onclick="window.open('vk.html', '_self')">ВКонтакте</a>
+  <a onclick="window.open('youtube.html', '_self')">YouTube</a>
+  <a onclick="window.open('yandex.html', '_self')">Яндекс</a>
+  <div class="user-avatar" title="Степан">С</div>
+  <a class="ext-btn" href="https://www.google.com/" target="_blank">google.com ↗</a>
+</header>
+
+<main>
+  <div class="logo-wrap" id="logoWrap">
+    <div class="google-logo">
+      <span class="g-b1">G</span><span class="g-r1">o</span><span class="g-y1">o</span><span class="g-b2">g</span><span class="g-g1">l</span><span class="g-r2">e</span>
+    </div>
+  </div>
+
+  <form class="search-form" onsubmit="event.preventDefault(); doGoogleSearch();">
+    <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    <input class="search-input" id="gInp" placeholder="" autofocus autocomplete="off">
+    <div class="search-clear" id="gClear" onclick="clearGSearch()">✕</div>
+  </form>
+
+  <div class="search-buttons" id="searchBtns">
+    <button class="btn" onclick="doGoogleSearch()">Поиск в Google</button>
+    <button class="btn" onclick="doLuckySearch()">Мне повезёт!</button>
+  </div>
+
+  <div class="languages" id="langRow">
+    Интерфейс Google доступен на: <a onclick="alert('Язык: Русский')">русский</a> <a onclick="alert('Language: English')">English</a>
+  </div>
+
+  <div class="results-view" id="gResults"></div>
+</main>
+
+<footer>
+  <div class="footer-row">Россия</div>
+  <div class="footer-row">
+    <a href="https://about.google/" target="_blank">Всё о Google</a>
+    <a href="https://policies.google.com/privacy" target="_blank">Конфиденциальность</a>
+    <a href="https://policies.google.com/terms" target="_blank">Условия</a>
+    <span style="flex:1"></span>
+    <span>Люмен ОС 1.4</span>
+  </div>
+</footer>
+
+<script>
+const inp = document.getElementById('gInp');
+const clearBtn = document.getElementById('gClear');
+inp.addEventListener('input', () => {
+  clearBtn.style.display = inp.value ? 'flex' : 'none';
+});
+
+function clearGSearch() {
+  inp.value = '';
+  clearBtn.style.display = 'none';
+  inp.focus();
+  document.getElementById('gResults').classList.remove('active');
+  document.getElementById('searchBtns').style.display = 'flex';
+  document.getElementById('langRow').style.display = 'block';
+}
+
+function doLuckySearch() {
+  const q = (inp.value || '').trim() || 'Люмен ОС';
+  showGResults(q);
+}
+
+function doGoogleSearch() {
+  const q = (inp.value || '').trim();
+  if (!q) return;
+  showGResults(q);
+}
+
+function showGResults(query) {
+  inp.value = query;
+  clearBtn.style.display = 'flex';
+  document.getElementById('searchBtns').style.display = 'none';
+  document.getElementById('langRow').style.display = 'none';
+  
+  const c = document.getElementById('gResults');
+  c.classList.add('active');
+  c.innerHTML = '<div style="color:var(--txt-sub);padding:20px 0">Поиск результатов по запросу «' + escapeHtml(query) + '»…</div>';
+
+  setTimeout(() => {
+    c.innerHTML = `
+      <div style="font-size:12.5px;color:var(--txt-sub);margin-bottom:12px">
+        Результатов: примерно 48 200 000 (0,28 сек.)
+      </div>
+      <div class="res-card">
+        <div class="res-url">https://lumen-os.ru › release-1-4</div>
+        <a class="res-title" onclick="alert('Люмен ОС — официальная страница')">Люмен 1.4 — Операционная система в браузере</a>
+        <div class="res-snippet">
+          Вымышленная операционная система Люмен. Полная имитация современной ОС в браузере: оконный менеджер, виртуальная ФС, проводник, блокнот, YouTube, ВКонтакте и Яндекс.
+        </div>
+      </div>
+      <div class="res-card">
+        <div class="res-url">https://ru.wikipedia.org › wiki › ${encodeURIComponent(query)}</div>
+        <a class="res-title" onclick="alert('Статья в свободной энциклопедии')">${escapeHtml(query)} — Википедия</a>
+        <div class="res-snippet">
+          ${escapeHtml(query)} — исчерпывающая статья, факты, ссылки на источники и история в свободной энциклопедии Википедия.
+        </div>
+      </div>
+      <div class="res-card">
+        <div class="res-url">https://youtube.com › watch › ${encodeURIComponent(query)}</div>
+        <a class="res-title" onclick="window.open('youtube.html?q=' + encodeURIComponent('${escapeHtml(query)}'), '_self')">${escapeHtml(query)} — Видео и трансляции на YouTube</a>
+        <div class="res-snippet">
+          Смотрите видео, обзоры и лучшие Shorts по теме «${escapeHtml(query)}». Высокое качество, каналы авторов и рекомендации.
+        </div>
+      </div>
+      <div class="res-card">
+        <div class="res-url">https://vk.com › feed</div>
+        <a class="res-title" onclick="window.open('vk.html', '_self')">${escapeHtml(query)} — Новости и посты ВКонтакте</a>
+        <div class="res-snippet">
+          Публикации, обсуждения в сообществах, фотографии и музыкальные треки в соцсети ВКонтакте.
+        </div>
+      </div>
+    `;
+  }, 180);
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+const p = new URLSearchParams(window.location.search);
+const initQ = p.get('q');
+if (initQ) showGResults(initQ);
+</script>
+</body>
+</html>

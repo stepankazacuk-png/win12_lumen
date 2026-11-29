@@ -4795,6 +4795,9 @@ WM.register({
     const hostOf = u => {
       if (!u) return '';
       if (u.includes('/__youtube') || u.includes('youtube.html') || u.includes('youtube-nocookie.com')) return 'youtube.com';
+      if (u.includes('/__vk') || u.includes('vk.html')) return 'vk.com';
+      if (u.includes('/__yandex') || u.includes('yandex.html')) return 'yandex.ru';
+      if (u.includes('/__google') || u.includes('google.html')) return 'google.com';
       try { return new URL(u, window.location.href).host.replace(/^www\./, ''); } catch (e) { return u || ''; }
     };
     const niceUrl = u => {
@@ -4804,14 +4807,33 @@ WM.register({
           const parsed = new URL(u, window.location.href);
           const v = parsed.searchParams.get('v');
           const q = parsed.searchParams.get('q');
+          const c = parsed.searchParams.get('c');
           if (v) return 'https://www.youtube.com/watch?v=' + v;
           if (q) return 'https://www.youtube.com/results?search_query=' + q;
+          if (c) return 'https://www.youtube.com/@' + c;
           return 'https://www.youtube.com/';
         } catch (e) { return 'https://www.youtube.com/'; }
       }
       if (u.includes('youtube-nocookie.com/embed/')) {
         const m = u.match(/embed\/([\w-]{6,})/);
         if (m) return 'https://www.youtube.com/watch?v=' + m[1];
+      }
+      if (u.includes('/__vk') || u.includes('vk.html')) return 'https://vk.com/';
+      if (u.includes('/__yandex') || u.includes('yandex.html')) {
+        try {
+          const parsed = new URL(u, window.location.href);
+          const q = parsed.searchParams.get('q') || parsed.searchParams.get('text');
+          if (q) return 'https://ya.ru/search/?text=' + q;
+          return 'https://yandex.ru/';
+        } catch (e) { return 'https://yandex.ru/'; }
+      }
+      if (u.includes('/__google') || u.includes('google.html')) {
+        try {
+          const parsed = new URL(u, window.location.href);
+          const q = parsed.searchParams.get('q');
+          if (q) return 'https://www.google.com/search?q=' + q;
+          return 'https://www.google.com/';
+        } catch (e) { return 'https://www.google.com/'; }
       }
       return u;
     };
@@ -4844,8 +4866,11 @@ WM.register({
       st.ready = false;
       tries++;
       showState(tries === 1 ? 'Подключение к серверу…' : 'Повторное подключение…');
+      const r = canvas.getBoundingClientRect();
+      const cw = Math.max(320, Math.min(1920, Math.round(r.width || 1100)));
+      const ch = Math.max(240, Math.min(1200, Math.round(r.height || 700)));
       let sock;
-      try { sock = new WebSocket(API.liveBase() + '?url=' + encodeURIComponent(url || 'about:blank')); }
+      try { sock = new WebSocket(API.liveBase() + '?url=' + encodeURIComponent(url || 'about:blank') + '&w=' + cw + '&h=' + ch); }
       catch (e) { fallback('Не удалось открыть соединение с сервером.'); return; }
       sock.binaryType = 'arraybuffer';
       ws = sock;
@@ -4860,6 +4885,7 @@ WM.register({
           modeChip.textContent = 'живой режим';
           modeChip.classList.remove('warn');
           hideState();
+          fit();
           send({ t: 'nav', url: url || 'about:blank' });
         } else if (m.t === 'state') {
           st.url = m.url || st.url;
@@ -4903,42 +4929,79 @@ WM.register({
     }
 
     /* ---------- простой режим (прокси / фрейм / стартовый портал) ---------- */
+    const onNavMsg = ev => {
+      if (ev && ev.data && ev.data.type === 'lumen-nav' && ev.data.url) {
+        go(ev.data.url);
+      }
+    };
+    window.addEventListener('message', onNavMsg);
+
     function getPortalHtml(serverOk, chromiumOk) {
       return '<!DOCTYPE html><html><head><meta charset="utf-8">' +
         '<style>' +
         'body{margin:0;padding:36px 20px;font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif;' +
         'background:radial-gradient(circle at top,#1e293b,#0f172a);color:#f8fafc;display:flex;flex-direction:column;align-items:center;min-height:100vh;box-sizing:border-box}' +
-        '.logo{font-size:34px;font-weight:800;letter-spacing:-1px;margin-bottom:22px;background:linear-gradient(135deg,#38bdf8,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}' +
-        '.search-box{width:100%;max-width:580px;display:flex;gap:8px;margin-bottom:28px}' +
-        '.search-input{flex:1;padding:12px 18px;border-radius:28px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);color:#fff;font-size:15px;outline:none;transition:border-color .2s}' +
+        '.logo{font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:20px;background:linear-gradient(135deg,#38bdf8,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}' +
+        '.search-box{width:100%;max-width:620px;display:flex;gap:8px;margin-bottom:28px}' +
+        '.search-input{flex:1;padding:12px 20px;border-radius:28px;border:1px solid rgba(255,255,255,0.18);background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);color:#fff;font-size:15px;outline:none;transition:border-color .2s}' +
         '.search-input:focus{border-color:#38bdf8;background:rgba(255,255,255,0.14)}' +
-        '.search-btn{padding:0 22px;border-radius:28px;border:none;background:#0284c7;color:#fff;font-weight:600;font-size:14px;cursor:pointer;transition:background .2s}' +
+        '.search-btn{padding:0 24px;border-radius:28px;border:none;background:#0284c7;color:#fff;font-weight:600;font-size:14px;cursor:pointer;transition:background .2s}' +
         '.search-btn:hover{background:#0369a1}' +
-        '.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:12px;width:100%;max-width:580px}' +
-        '.card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:15px 10px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);color:#e2e8f0;text-decoration:none;font-size:12.5px;font-weight:500;transition:transform .18s,background .18s}' +
-        '.card:hover{transform:translateY(-3px);background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.22)}' +
-        '.badge{font-size:24px}' +
-        '.status-line{margin-top:30px;font-size:12px;color:#94a3b8;display:flex;align-items:center;gap:6px}' +
+        '.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;width:100%;max-width:620px}' +
+        '.card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 12px;border-radius:16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);color:#f1f5f9;text-decoration:none;font-size:13px;font-weight:600;transition:transform .18s,background .18s,border-color .18s;cursor:pointer;user-select:none}' +
+        '.card:hover{transform:translateY(-3px);background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.22);color:#fff}' +
+        '.card-icon{width:46px;height:46px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:12px;overflow:hidden}' +
+        '.card-icon svg{width:100%;height:100%;object-fit:contain;display:block}' +
+        '.status-line{margin-top:32px;font-size:12px;color:#94a3b8;display:flex;align-items:center;gap:6px}' +
         '.dot{width:8px;height:8px;border-radius:50%;background:#22c55e}' +
         '.dot.warn{background:#eab308}' +
-        '.warn-banner{background:rgba(234,179,8,0.14);border:1px solid rgba(234,179,8,0.4);border-radius:12px;padding:12px 18px;margin-bottom:22px;max-width:580px;text-align:center;font-size:13px;color:#fde047;line-height:1.5}' +
-        '</style></head><body>' +
-        (!serverOk ? '<div class="warn-banner">⚠️ <b>Автономный режим (сервер server.py не запущен)</b><br>Для полноценного живого Chromium без ограничений сайтов запустите <code>start-windows.bat</code> и откройте <a href="http://localhost:12000/" style="color:#38bdf8;font-weight:600" target="_blank">http://localhost:12000/</a>.<br>Сайты с защитой фрейма открывайте кнопкой ↗️ в верхней панели.</div>' : '') +
+        '.warn-banner{background:rgba(234,179,8,0.14);border:1px solid rgba(234,179,8,0.4);border-radius:12px;padding:12px 18px;margin-bottom:22px;max-width:620px;text-align:center;font-size:13px;color:#fde047;line-height:1.5}' +
+        '</style>' +
+        '<script>' +
+        'function nav(u){' +
+        '  if(window.parent && window.parent !== window){' +
+        '    window.parent.postMessage({type:\"lumen-nav\", url:u}, \"*\");' +
+        '  } else { location.href = u; }' +
+        '}' +
+        'function doSearch(e){' +
+        '  e.preventDefault();' +
+        '  var q = (document.getElementById(\"sq\").value||\"\").trim();' +
+        '  if(!q) return;' +
+        '  nav(\"https://www.google.com/search?q=\" + encodeURIComponent(q));' +
+        '}' +
+        '<\/script>' +
+        '</head><body>' +
+        (!serverOk ? '<div class="warn-banner">⚠️ <b>Автономный режим</b><br>Для запуска живого Chromium запустите <code>start-windows.bat</code> (или <code>server.py</code>) и откройте <a href="http://localhost:12000/" style="color:#38bdf8;font-weight:600" target="_blank">http://localhost:12000/</a>. Все встроенные порталы (Google, YouTube, ВКонтакте, Яндекс) работают полноценно.</div>' : '') +
         '<div class="logo">Люмен Браузер</div>' +
-        '<form class="search-box" action="https://www.google.com/search" method="get">' +
-        '<input type="hidden" name="igu" value="1">' +
-        '<input class="search-input" name="q" placeholder="Поиск в Интернете..." autofocus autocomplete="off">' +
+        '<form class="search-box" onsubmit="doSearch(event)">' +
+        '<input class="search-input" id="sq" placeholder="Поиск в Интернете..." autofocus autocomplete="off">' +
         '<button class="search-btn" type="submit">Найти</button>' +
         '</form>' +
         '<div class="grid">' +
-        '<a class="card" href="https://www.google.com/?igu=1"><span class="badge">🌐</span>Google</a>' +
-        '<a class="card" href="https://vk.com/"><span class="badge">💬</span>ВКонтакте</a>' +
-        '<a class="card" href="' + (serverOk ? (SERVER_INFO.origin || '') + '/youtube.html' : 'youtube.html') + '"><span class="badge">▶️</span>YouTube</a>' +
-        '<a class="card" href="https://yandex.ru/"><span class="badge">🔍</span>Яндекс</a>' +
-        '<a class="card" href="https://ru.wikipedia.org/"><span class="badge">📚</span>Википедия</a>' +
-        '<a class="card" href="https://rutube.ru/"><span class="badge">📺</span>RuTube</a>' +
-        '<a class="card" href="https://github.com/"><span class="badge">🐙</span>GitHub</a>' +
-        '<a class="card" href="https://web.archive.org/"><span class="badge">🏛️</span>Архив</a>' +
+        '<div class="card" onclick="nav(\'https://www.google.com/\')">' +
+        '<div class="card-icon"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.03h3.88c2.27-2.09 3.665-5.17 3.665-9.12z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.03c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.28v3.12C3.25 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.29c-.25-.72-.38-1.49-.38-2.29s.13-1.57.38-2.29V6.59H1.28C.46 8.2.0 10.05.0 12s.46 3.8 1.28 5.41l4-3.12z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.7 1.28 6.59l4 3.12c.95-2.83 3.6-4.93 6.72-4.93z"/></svg></div>' +
+        '<span>Google</span></div>' +
+        '<div class="card" onclick="nav(\'https://www.youtube.com/\')">' +
+        '<div class="card-icon"><svg viewBox="0 0 24 24"><path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/><polygon fill="#FFFFFF" points="9.545,15.568 15.818,12 9.545,8.432"/></svg></div>' +
+        '<span>YouTube</span></div>' +
+        '<div class="card" onclick="nav(\'https://yandex.ru/\')">' +
+        '<div class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#FC3F1D"/><text x="12" y="16.5" fill="#FFFFFF" font-family=\"sans-serif\" font-weight=\"900\" font-size=\"14\" text-anchor=\"middle\">Я</text></svg></div>' +
+        '<span>Яндекс</span></div>' +
+        '<div class="card" onclick="nav(\'https://vk.com/\')">' +
+        '<div class="card-icon"><svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#0077FF"/><path fill="#FFFFFF" d="M13.162 18.994c-5.918 0-9.289-4.056-9.429-10.794h3.003c.097 4.945 2.27 7.034 4 7.472v-7.472h2.825v4.265c1.729-.187 3.518-2.109 4.129-4.265h2.824c-.477 2.67-2.438 4.582-3.829 5.394 1.401.656 3.593 2.302 4.437 5.4h-3.111c-.659-2.056-2.312-3.645-4.512-3.865v3.865h-.337z"/></svg></div>' +
+        '<span>ВКонтакте</span></div>' +
+        '<div class="card" onclick="nav(\'https://rutube.ru/\')">' +
+        '<div class="card-icon"><svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#18181b"/><polygon fill="#E52D27" points="9,6.5 17,12 9,17.5"/></svg></div>' +
+        '<span>RuTube</span></div>' +
+        '<div class="card" onclick="nav(\'https://ru.wikipedia.org/\')">' +
+        '<div class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F8FAFC"/><text x="12" y="17" fill="#0F172A" font-family=\"Georgia, serif\" font-weight=\"bold\" font-size=\"14\" text-anchor=\"middle\">W</text></svg></div>' +
+        '<span>Википедия</span></div>' +
+        '<div class="card" onclick="nav(\'https://github.com/\')">' +
+        '<div class="card-icon"><svg viewBox="0 0 24 24"><path fill="#FFFFFF" fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z\"/></svg></div>' +
+        '<span>GitHub</span></div>' +
+        '<div class="card" onclick="nav(\'https://www.kinopoisk.ru/\')">' +
+        '<div class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#EA580C"/><text x="12" y="16.5" fill="#FFFFFF" font-family=\"sans-serif\" font-weight=\"900\" font-size=\"14\" text-anchor=\"middle\">К</text></svg></div>' +
+        '<span>Кинопоиск</span></div>' +
         '</div>' +
         '<div class="status-line"><span class="dot ' + (serverOk ? '' : 'warn') + '"></span>' +
         (serverOk ? (chromiumOk ? 'Сервер Люмен активен (Chromium готов)' : 'Сервер Люмен активен (прокси-режим)') : 'Автономный режим (прямой веб)') +
@@ -4967,6 +5030,10 @@ WM.register({
       let targetSrc = u;
       const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i);
       const ytChannelMatch = u.match(/youtube\.com\/(?:@|c\/|channel\/)([\wа-яё-]+)/i);
+      const vkMatch = /(?:^https?:\/\/(?:[a-z0-9-]+\.)?vk\.(?:com|ru)(?:\/.*)?$|vk\.html)/i.test(u);
+      const yandexMatch = /(?:^https?:\/\/(?:[a-z0-9-]+\.)?(?:yandex\.(?:ru|com)|ya\.ru)(?:\/.*)?$|yandex\.html)/i.test(u);
+      const googleMatch = /(?:^https?:\/\/(?:[a-z0-9-]+\.)?google\.(?:com|ru)(?:\/.*)?$|google\.html)/i.test(u);
+
       if (ytMatch) {
         targetSrc = SERVER_INFO.ok ? (baseOrigin + '/youtube.html?v=' + ytMatch[1]) : ('youtube.html?v=' + ytMatch[1]);
       } else if (ytChannelMatch) {
@@ -4977,20 +5044,24 @@ WM.register({
         targetSrc = SERVER_INFO.ok ? (baseOrigin + '/youtube.html' + qParam) : ('youtube.html' + qParam);
       } else if (u.includes('youtube.html')) {
         targetSrc = u;
+      } else if (vkMatch) {
+        targetSrc = SERVER_INFO.ok ? (baseOrigin + '/vk.html') : 'vk.html';
+      } else if (yandexMatch) {
+        let qMatch = u.match(/[?&]text=([^&#]+)/) || u.match(/[?&]q=([^&#]+)/);
+        let qParam = qMatch ? ('?q=' + qMatch[1]) : '';
+        targetSrc = SERVER_INFO.ok ? (baseOrigin + '/yandex.html' + qParam) : ('yandex.html' + qParam);
+      } else if (googleMatch) {
+        let qMatch = u.match(/[?&]q=([^&#]+)/);
+        let qParam = qMatch ? ('?q=' + qMatch[1]) : '';
+        targetSrc = SERVER_INFO.ok ? (baseOrigin + '/google.html' + qParam) : ('google.html' + qParam);
+      } else if (u.includes('wikipedia.org')) {
+        targetSrc = u.replace('ru.wikipedia.org', 'ru.m.wikipedia.org');
       } else if (SERVER_INFO.ok) {
-        // При запущенном server.py ВСЕ сайты (Google, VK, Яндекс, RuTube, Wikipedia, GitHub)
-        // работают через серверный прокси: снимаются X-Frame-Options, работает навигация внутри фрейма.
         targetSrc = baseOrigin + '/__proxy?u=' + encodeURIComponent(u);
       } else {
-        // В автономном режиме (без server.py):
-        const isGoogle = /google\.[a-z.]+/i.test(u);
-        if (isGoogle) {
-          targetSrc = u + (u.includes('?') ? (u.includes('igu=1') ? '' : '&igu=1') : '?igu=1');
-        } else {
-          // Открываем сайт напрямую во фрейме
-          targetSrc = u;
-        }
+        targetSrc = u;
       }
+
       try {
         frame.removeAttribute('srcdoc');
         frame.src = targetSrc;
@@ -5058,9 +5129,16 @@ WM.register({
     /* ---------- мышь и клавиатура ---------- */
     function point(e) {
       const r = canvas.getBoundingClientRect();
+      const cw = canvas.width || 1, ch = canvas.height || 1;
+      const rw = r.width || 1, rh = r.height || 1;
+      const scale = Math.min(rw / cw, rh / ch);
+      const drawW = cw * scale;
+      const drawH = ch * scale;
+      const offX = (rw - drawW) / 2;
+      const offY = (rh - drawH) / 2;
       return {
-        x: Math.round((e.clientX - r.left) * canvas.width / Math.max(1, r.width)),
-        y: Math.round((e.clientY - r.top) * canvas.height / Math.max(1, r.height)),
+        x: Math.max(0, Math.min(cw, Math.round((e.clientX - r.left - offX) / Math.max(0.0001, scale)))),
+        y: Math.max(0, Math.min(ch, Math.round((e.clientY - r.top - offY) / Math.max(0.0001, scale)))),
       };
     }
     function mods(e) { return (e.altKey ? MOD[1] : 0) + (e.ctrlKey ? MOD[2] : 0) + (e.metaKey ? MOD[4] : 0) + (e.shiftKey ? MOD[8] : 0); }
@@ -5259,7 +5337,7 @@ WM.register({
       if (u) rec.api.open(u);
     };
     rec.api.home = () => rec.api.open('https://www.google.com/');
-    rec.api.dispose = () => { stopped = true; if (ws) { try { ws.close(); } catch (e) {} } };
+    rec.api.dispose = () => { stopped = true; window.removeEventListener('message', onNavMsg); if (ws) { try { ws.close(); } catch (e) {} } };
   },
   onClose(rec) { if (rec.api.dispose) rec.api.dispose(); },
 });

@@ -1337,6 +1337,15 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path.startswith('/__youtube') or self.path.startswith('/youtube.html'):
             self.youtube()
             return
+        if self.path.startswith('/__vk') or self.path.startswith('/vk.html'):
+            self.serve_html('vk.html')
+            return
+        if self.path.startswith('/__yandex') or self.path.startswith('/yandex.html'):
+            self.serve_html('yandex.html')
+            return
+        if self.path.startswith('/__google') or self.path.startswith('/google.html'):
+            self.serve_html('google.html')
+            return
         super().do_GET()
 
     def do_HEAD(self):
@@ -1475,6 +1484,23 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def serve_html(self, filename):
+        """Отдаёт встроенные порталы Люмена (vk.html, yandex.html, google.html)."""
+        path = os.path.join(ROOT, filename)
+        if os.path.isfile(path):
+            with open(path, 'rb') as f:
+                body = f.read()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Access-Control-Allow-Private-Network', 'true')
+            self.send_header('Referrer-Policy', 'no-referrer-when-downgrade')
+            self.end_headers()
+            self.wfile.write(body)
+        else:
+            self.send_error(404, 'File not found')
+
     def proxy(self, head=False):
         q = urllib.parse.urlsplit(self.path).query
         params = urllib.parse.parse_qs(q)
@@ -1487,6 +1513,21 @@ class Handler(SimpleHTTPRequestHandler):
         emb = youtube_embed(url)
         if emb:
             self.redirect_to(emb)
+            return
+
+        # Перенаправляем сайты из рекомендаций на встроенные быстрые веб-порталы
+        if re.search(r'^(?:https?://)?(?:[a-z0-9-]+\.)?vk\.(?:com|ru)(?:/.*)?$', url, re.I):
+            self.redirect_to('/vk.html')
+            return
+        if re.search(r'^(?:https?://)?(?:[a-z0-9-]+\.)?(?:yandex\.(?:ru|com)|ya\.ru)(?:/.*)?$', url, re.I):
+            q_match = re.search(r'[?&](?:text|q)=([^&#]+)', url)
+            dest = '/yandex.html' + ('?q=' + q_match.group(1) if q_match else '')
+            self.redirect_to(dest)
+            return
+        if re.search(r'^(?:https?://)?(?:[a-z0-9-]+\.)?google\.(?:com|ru)(?:/.*)?$', url, re.I):
+            q_match = re.search(r'[?&]q=([^&#]+)', url)
+            dest = '/google.html' + ('?q=' + q_match.group(1) if q_match else '')
+            self.redirect_to(dest)
             return
 
         body = b''

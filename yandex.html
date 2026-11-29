@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Яндекс — найдётся всё</title>
+<style>
+:root {
+  --ya-bg: #141414;
+  --ya-card: #202020;
+  --ya-card-hover: #292929;
+  --ya-border: #333333;
+  --ya-yellow: #fc3f1d;
+  --ya-yellow-btn: #ffdb4d;
+  --ya-yellow-btn-hover: #ffd633;
+  --ya-txt: #ffffff;
+  --ya-sub: #9e9e9e;
+  --ya-dim: #707070;
+  --ya-blue: #38bdf8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--ya-bg);
+  color: var(--ya-txt);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+button, input {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+}
+
+/* ШАПКА */
+.ya-header {
+  height: 56px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.weather-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.currency-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--ya-sub);
+}
+.currency-item b { color: #fff; margin-left: 4px; font-weight: 600; }
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.user-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.user-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fc3f1d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+}
+.ext-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: rgba(255, 219, 77, 0.15);
+  color: var(--ya-yellow-btn);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.ext-btn:hover {
+  background: var(--ya-yellow-btn);
+  color: #000;
+}
+
+/* ГЛАВНАЯ СТРАНИЦА */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 20px;
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ЛОГОТИП И ПОИСК */
+.search-container {
+  width: 100%;
+  max-width: 760px;
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.logo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.ya-logo-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fc3f1d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 26px;
+  font-weight: 900;
+  box-shadow: 0 4px 14px rgba(252, 63, 29, 0.4);
+}
+.ya-logo-text {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #fff;
+}
+.services-nav {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 6px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: 4px;
+}
+.service-link {
+  color: var(--ya-sub);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.15s;
+  white-space: nowrap;
+}
+.service-link:hover, .service-link.active {
+  color: #fff;
+}
+
+/* ПОЛЕ ПОИСКА */
+.search-bar-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+.search-form {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 28px;
+  padding: 4px 6px 4px 20px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  transition: box-shadow 0.2s;
+}
+.search-form:focus-within {
+  box-shadow: 0 10px 36px rgba(255, 219, 77, 0.35);
+}
+.search-input {
+  flex: 1;
+  height: 44px;
+  font-size: 16px;
+  color: #000;
+  outline: none;
+}
+.search-input::placeholder { color: #888; }
+.search-clear {
+  color: #888;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+.search-clear:hover { background: #eee; }
+.search-submit {
+  background: var(--ya-yellow-btn);
+  color: #000;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 0 24px;
+  height: 42px;
+  border-radius: 24px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.search-submit:hover {
+  background: var(--ya-yellow-btn-hover);
+}
+
+/* ВИДЖЕТЫ И НОВОСТИ */
+.widgets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+  width: 100%;
+  margin-top: 40px;
+}
+.card {
+  background: var(--ya-card);
+  border: 1px solid var(--ya-border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.news-tabs {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--ya-sub);
+}
+.news-tab {
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.news-tab.active {
+  color: #fff;
+  font-weight: 600;
+  border-bottom: 2px solid var(--ya-yellow);
+  padding-bottom: 2px;
+}
+.news-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.news-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--ya-txt);
+  text-decoration: none;
+  font-size: 13.5px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.news-item:hover { color: var(--ya-blue); }
+.news-num {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ya-dim);
+  min-width: 14px;
+}
+
+/* СЕРВИСЫ ЯНДЕКСА */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.svc-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  text-decoration: none;
+  color: #fff;
+  transition: all 0.15s;
+}
+.svc-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(-2px);
+}
+.svc-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+.svc-name { font-size: 12px; font-weight: 500; text-align: center; }
+
+/* РЕЗУЛЬТАТЫ ПОИСКА */
+.search-results-view {
+  display: none;
+  width: 100%;
+  max-width: 820px;
+  margin-top: 20px;
+  flex-direction: column;
+  gap: 20px;
+}
+.search-results-view.active { display: flex; }
+.result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.result-url {
+  font-size: 12.5px;
+  color: #22c55e;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.result-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ya-blue);
+  cursor: pointer;
+  text-decoration: none;
+}
+.result-title:hover { text-decoration: underline; }
+.result-snippet {
+  font-size: 13.5px;
+  color: #d1d5db;
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+
+<header class="ya-header">
+  <div class="header-left">
+    <div class="weather-chip" onclick="showResults('Погода в Москве')">
+      <span>🌤️</span>
+      <span>Москва +19°C</span>
+    </div>
+    <div class="currency-row">
+      <span class="currency-item">USD<b>88,40</b></span>
+      <span class="currency-item">EUR<b>96,15</b></span>
+      <span class="currency-item">НЕФТЬ<b>82,60</b></span>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <div class="user-badge" title="Степан">
+      <div class="user-avatar">С</div>
+      <span>Степан</span>
+    </div>
+    <a class="ext-btn" href="https://ya.ru/" target="_blank" title="Открыть ya.ru в новой вкладке">
+      <span>ya.ru</span>
+      <svg style="width:13px;height:13px;fill:currentColor" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
+    </a>
+  </div>
+</header>
+
+<main class="main-content">
+  <div class="search-container">
+    <a class="logo-row" onclick="resetToHome()">
+      <div class="ya-logo-badge">Я</div>
+      <div class="ya-logo-text">Яндекс</div>
+    </a>
+
+    <div class="services-nav">
+      <a class="service-link active" onclick="resetToHome()">Поиск</a>
+      <a class="service-link" onclick="window.open('youtube.html', '_self')">Видео</a>
+      <a class="service-link" onclick="showResults('Картинки')">Картинки</a>
+      <a class="service-link" onclick="showResults('Карты')">Карты</a>
+      <a class="service-link" onclick="showResults('Маркет')">Маркет</a>
+      <a class="service-link" onclick="showResults('Переводчик')">Переводчик</a>
+      <a class="service-link" onclick="window.open('vk.html', '_self')">ВКонтакте</a>
+      <a class="service-link" onclick="showResults('Погода')">Погода</a>
+    </div>
+
+    <div class="search-bar-wrap">
+      <form class="search-form" onsubmit="event.preventDefault(); doSearch();">
+        <input class="search-input" id="yaSearchInp" placeholder="Найдётся всё..." autofocus autocomplete="off">
+        <button type="button" class="search-clear" id="searchClearBtn" onclick="clearSearch()">✕</button>
+        <button type="submit" class="search-submit">Найти</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- РЕЗУЛЬТАТЫ ПОИСКА -->
+  <div class="search-results-view" id="searchResults">
+    <div id="resultsContent"></div>
+  </div>
+
+  <!-- ГЛАВНАЯ СЕТКА (КОГДА НЕТ ПОИСКА) -->
+  <div class="widgets-grid" id="homeWidgets">
+    <!-- КАРТОЧКА: НОВОСТИ -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Сейчас в СМИ</div>
+        <div class="news-tabs">
+          <span class="news-tab active" onclick="switchNewsTab(0, this)">Главное</span>
+          <span class="news-tab" onclick="switchNewsTab(1, this)">Технологии</span>
+          <span class="news-tab" onclick="switchNewsTab(2, this)">Спорт</span>
+        </div>
+      </div>
+      <div class="news-list" id="newsList"></div>
+    </div>
+
+    <!-- КАРТОЧКА: СЕРВИСЫ -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Сервисы Яндекса</div>
+      </div>
+      <div class="services-grid">
+        <div class="svc-item" onclick="showResults('Яндекс Почта')">
+          <div class="svc-icon" style="background:#0284c7">✉️</div>
+          <span class="svc-name">Почта</span>
+        </div>
+        <div class="svc-item" onclick="showResults('Яндекс Диск')">
+          <div class="svc-icon" style="background:#059669">💾</div>
+          <span class="svc-name">Диск</span>
+        </div>
+        <div class="svc-item" onclick="showResults('Кинопоиск')">
+          <div class="svc-icon" style="background:#ea580c">🎬</div>
+          <span class="svc-name">Кинопоиск</span>
+        </div>
+        <div class="svc-item" onclick="showResults('Яндекс Музыка')">
+          <div class="svc-icon" style="background:#dc2626">🎵</div>
+          <span class="svc-name">Музыка</span>
+        </div>
+        <div class="svc-item" onclick="showResults('Яндекс Карты')">
+          <div class="svc-icon" style="background:#ca8a04">🗺️</div>
+          <span class="svc-name">Карты</span>
+        </div>
+        <div class="svc-item" onclick="showResults('Яндекс Маркет')">
+          <div class="svc-icon" style="background:#7c3aed">🛍️</div>
+          <span class="svc-name">Маркет</span>
+        </div>
+        <div class="svc-item" onclick="showResults('Яндекс Переводчик')">
+          <div class="svc-icon" style="background:#0284c7">🌐</div>
+          <span class="svc-name">Перевод</span>
+        </div>
+        <div class="svc-item" onclick="showResults('Яндекс Погода')">
+          <div class="svc-icon" style="background:#0891b2">☀️</div>
+          <span class="svc-name">Погода</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const NEWS_DATA = [
+  // Главное
+  [
+    'В Люмен ОС 1.4 представлен обновлённый комплекс веб-порталов',
+    'Российские разработчики представили новую архитектуру для веб-приложений',
+    'Искусственный интеллект и веб-технологии: итоги технологической конференции',
+    'Курс рубля демонстрирует стабильность на валютных торгах',
+    'В Москве ожидается тёплая погода и ясное небо на выходных'
+  ],
+  // Технологии
+  [
+    'Как веб-ОС запускает сложные графические среды без эмуляторов',
+    'Chromium внедряет новые стандарты изоляции и безопасности веб-страниц',
+    'Новые процессоры демонстрируют рекордную энергоэффективность в тестах',
+    'Нейросети научились мгновенно генерировать интерфейсы и стили'
+  ],
+  // Спорт
+  [
+    'Лига Чемпионов: результаты матчей группового этапа',
+    'Сборная одержала уверенную победу в напряжённом товарищеском матче',
+    'Формула-1: гран-при сезона обещает напряжённую борьбу за титул'
+  ]
+];
+
+function renderNews(tabIdx) {
+  const list = NEWS_DATA[tabIdx] || NEWS_DATA[0];
+  const c = document.getElementById('newsList');
+  c.innerHTML = list.map((item, i) => `
+    <a class="news-item" onclick="showResults('${escapeHtml(item)}')">
+      <span class="news-num">${i + 1}</span>
+      <span>${item}</span>
+    </a>
+  `).join('');
+}
+
+function switchNewsTab(idx, el) {
+  document.querySelectorAll('.news-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderNews(idx);
+}
+
+const inp = document.getElementById('yaSearchInp');
+const clearBtn = document.getElementById('searchClearBtn');
+inp.addEventListener('input', () => {
+  clearBtn.style.display = inp.value ? 'flex' : 'none';
+});
+
+function clearSearch() {
+  inp.value = '';
+  clearBtn.style.display = 'none';
+  inp.focus();
+  resetToHome();
+}
+
+function resetToHome() {
+  document.getElementById('searchResults').classList.remove('active');
+  document.getElementById('homeWidgets').style.display = 'grid';
+  inp.value = '';
+  clearBtn.style.display = 'none';
+}
+
+function doSearch() {
+  const q = (inp.value || '').trim();
+  if (!q) return;
+  showResults(q);
+}
+
+function showResults(query) {
+  inp.value = query;
+  clearBtn.style.display = 'flex';
+  document.getElementById('homeWidgets').style.display = 'none';
+  const c = document.getElementById('searchResults');
+  c.classList.add('active');
+  
+  const content = document.getElementById('resultsContent');
+  content.innerHTML = '<div style="color:var(--ya-sub);padding:20px 0">Поиск ответов по запросу «' + escapeHtml(query) + '»…</div>';
+
+  setTimeout(() => {
+    content.innerHTML = `
+      <div style="font-size:12.5px;color:var(--ya-sub);margin-bottom:16px">
+        Найдено около 14 000 000 ответов • Яндекс Поиск
+      </div>
+      <div class="result-card">
+        <div class="result-url"><span>lumen-os.ru</span> › system › version-1-4</div>
+        <a class="result-title" onclick="alert('Люмен ОС — официальная страница')">Люмен 1.4 — Инновационная веб-система</a>
+        <div class="result-snippet">
+          Вымышленная операционная система Люмен в браузере. Полный рабочий стол, оконный менеджер, терминал, проводник, встроенный YouTube, ВКонтакте и быстрый Яндекс.
+        </div>
+      </div>
+      <div class="result-card">
+        <div class="result-url"><span>ru.wikipedia.org</span> › wiki › ${encodeURIComponent(query)}</div>
+        <a class="result-title" onclick="alert('Статья Википедии')">${escapeHtml(query)} — Википедия</a>
+        <div class="result-snippet">
+          ${escapeHtml(query)} — подробная справочная информация, история развития, ключевые понятия и аналитические обзоры в свободной энциклопедии Википедия.
+        </div>
+      </div>
+      <div class="result-card">
+        <div class="result-url"><span>habr.com</span> › ru › articles</div>
+        <a class="result-title" onclick="alert('Статья на Хабре')">${escapeHtml(query)}: практический опыт, технологии и архитектура</a>
+        <div class="result-snippet">
+          Подробный технический разбор темы ${escapeHtml(query)}: лучшие практики, сравнение подходов и рекомендации ведущих разработчиков.
+        </div>
+      </div>
+      <div class="result-card">
+        <div class="result-url"><span>vk.com</span> › search</div>
+        <a class="result-title" onclick="window.open('vk.html', '_self')">${escapeHtml(query)} ВКонтакте — Сообщества, Музыка и Новости</a>
+        <div class="result-snippet">
+          Обсуждения, фотографии, тематические сообщества и публикации пользователей по теме «${escapeHtml(query)}» в соцсети ВКонтакте.
+        </div>
+      </div>
+      <div class="result-card">
+        <div class="result-url"><span>youtube.com</span> › results</div>
+        <a class="result-title" onclick="window.open('youtube.html?q=' + encodeURIComponent('${escapeHtml(query)}'), '_self')">${escapeHtml(query)} — Видеоролики на YouTube</a>
+        <div class="result-snippet">
+          Смотрите популярные видео, обзоры и Shorts по запросу «${escapeHtml(query)}» в плеере YouTube.
+        </div>
+      </div>
+    `;
+  }, 200);
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// Проверить параметры URL при открытии (например yandex.html?q=...)
+const urlParams = new URLSearchParams(window.location.search);
+const initialQ = urlParams.get('q');
+if (initialQ) {
+  showResults(initialQ);
+} else {
+  renderNews(0);
+}
+</script>
+</body>
+</html>
